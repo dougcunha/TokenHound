@@ -46,6 +46,8 @@ public sealed class StartupLaunchServiceTests : IDisposable
     public void CreateDefault_ResolvesStartupFolderWithoutVerification()
     {
 
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Tests Windows .lnk ShellLink startup.");
+
         var expectedFolder = Environment.GetFolderPath(Environment.SpecialFolder.Startup, Environment.SpecialFolderOption.DoNotVerify);
 
         StartupLaunchService.ResolveStartupFolder().Should().Be(expectedFolder);
@@ -66,6 +68,8 @@ public sealed class StartupLaunchServiceTests : IDisposable
     [Fact]
     public void Enable_CreatesShortcutToExecutable()
     {
+
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Tests Windows .lnk ShellLink startup.");
 
         var executablePath = CreateExecutable("a");
         var stopwatch = Stopwatch.StartNew();
@@ -90,6 +94,8 @@ public sealed class StartupLaunchServiceTests : IDisposable
     public void Enable_WhenShortcutTargetsAnotherExecutable_RewritesTarget()
     {
 
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Tests Windows .lnk ShellLink startup.");
+
         _service.Enable(CreateExecutable("a"));
 
         var newTarget = CreateExecutable("b");
@@ -105,6 +111,8 @@ public sealed class StartupLaunchServiceTests : IDisposable
     [Fact]
     public void Enable_WhenWindowsDisabledEntry_ClearsFlag()
     {
+
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Tests Windows .lnk ShellLink startup.");
 
         var executablePath = CreateExecutable("a");
 
@@ -125,6 +133,8 @@ public sealed class StartupLaunchServiceTests : IDisposable
     [Fact]
     public void Disable_DeletesShortcutAndToleratesMissingShortcut()
     {
+
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Tests Windows .lnk ShellLink startup.");
 
         _service.Enable(CreateExecutable("a"));
 

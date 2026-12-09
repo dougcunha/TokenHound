@@ -110,35 +110,54 @@ public sealed class CursorActivityMonitor : IActivityMonitor
         return hasWaiting ? AgentSessionState.Waiting : AgentSessionState.Idle;
     }
 
+    private static readonly string[] PROCESS_NAMES = ["Cursor", "cursor"];
+
     private static (int Pid, DateTimeOffset StartTimeUtc)? DefaultProcessLocator()
     {
+
         try
         {
-            var processes = Process.GetProcessesByName("Cursor");
 
-            foreach (var p in processes)
+            foreach (var processName in PROCESS_NAMES)
             {
-                try
-                {
-                    if (!p.HasExited)
-                    {
-                        var start = new DateTimeOffset(p.StartTime.ToUniversalTime(), TimeSpan.Zero);
-                        return (p.Id, start);
-                    }
-                }
-                catch
-                {
-                    // Ignore access denied or race conditions
-                }
-                finally
-                {
-                    p.Dispose();
-                }
+
+                var match = TryFindRunningProcess(processName);
+
+                if (match is not null)
+                    return match;
             }
         }
         catch
         {
+
             // Ignore process enumeration failures
+        }
+
+        return null;
+    }
+
+    private static (int Pid, DateTimeOffset StartTimeUtc)? TryFindRunningProcess(string processName)
+    {
+
+        foreach (var process in Process.GetProcessesByName(processName))
+        {
+
+            try
+            {
+
+                if (!process.HasExited)
+                    return (process.Id, new DateTimeOffset(process.StartTime.ToUniversalTime(), TimeSpan.Zero));
+            }
+            catch
+            {
+
+                // Ignore access denied or race conditions
+            }
+            finally
+            {
+
+                process.Dispose();
+            }
         }
 
         return null;

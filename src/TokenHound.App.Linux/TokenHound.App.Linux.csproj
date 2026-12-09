@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Company>Douglas Cunha</Company>
+    <Product>TokenHound</Product>
+    <Copyright>Copyright (c) 2026 Douglas Cunha</Copyright>
+    <Description>Linux Wayland desktop HUD monitoring LLM usage, rate limits, and agent activity.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="..\TokenHound.App\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\TokenHound.App\Assets\logo.png" Link="Assets\tokenhound.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="tokenhound" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="GirCore.Cairo-1.0" Version="0.8.1" />
+    <PackageReference Include="GirCore.Gtk-4.0" Version="0.8.1" />
+    <PackageReference Include="Serilog" Version="4.4.0" />
+    <PackageReference Include="Tmds.DBus" Version="0.95.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\TokenHound.Core\TokenHound.Core.csproj" />
+    <ProjectReference Include="..\TokenHound.Infrastructure\TokenHound.Infrastructure.csproj" />
+    <ProjectReference Include="..\TokenHound.Presentation\TokenHound.Presentation.csproj" />
+  </ItemGroup>
+
+</Project>

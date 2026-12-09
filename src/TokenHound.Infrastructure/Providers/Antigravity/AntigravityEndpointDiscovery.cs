@@ -40,8 +40,13 @@ public sealed class AntigravityEndpointDiscovery
         Func<int, IReadOnlyList<int>>? portResolver = null,
         Func<int, string?>? csrfTokenResolver = null)
     {
-        _processEnumerator = processEnumerator ?? EnumerateWindowsProcesses;
-        _portResolver = portResolver ?? ResolveListeningPortsForPid;
+
+        _processEnumerator = processEnumerator ?? (OperatingSystem.IsLinux()
+            ? LinuxProcEndpointDiscovery.EnumerateLinuxProcesses
+            : EnumerateWindowsProcesses);
+        _portResolver = portResolver ?? (OperatingSystem.IsLinux()
+            ? LinuxProcEndpointDiscovery.ResolveListeningPortsForPid
+            : ResolveListeningPortsForPid);
         _csrfTokenResolver = csrfTokenResolver ?? ResolveCsrfTokenForPid;
     }
 

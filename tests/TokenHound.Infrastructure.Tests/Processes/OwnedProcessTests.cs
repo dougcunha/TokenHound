@@ -9,7 +9,13 @@ namespace TokenHound.Infrastructure.Tests.Processes;
 public sealed class OwnedProcessTests
 {
     private static string Helper
-        => Path.Combine(AppContext.BaseDirectory, "ProcessHelper", "TokenHound.ProcessTestHelper.exe");
+        => Path.Combine(
+            AppContext.BaseDirectory,
+            "ProcessHelper",
+            OperatingSystem.IsWindows()
+                ? "TokenHound.ProcessTestHelper.exe"
+                : "TokenHound.ProcessTestHelper"
+        );
 
     /// <summary>EOF lets a cooperative CLI finish before forced cleanup.</summary>
     [Fact]
@@ -62,6 +68,8 @@ public sealed class OwnedProcessTests
     public async Task DisposeAsync_KillsDescendantAfterRootAlreadyExited()
     {
 
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Requires Windows Job Objects.");
+
         await using var process = OwnedProcess.Start(Helper, "orphan");
         using var child = Process.GetProcessById(int.Parse((await ReadLineAsync(process))!));
         await process.WaitForExitAsync(TestContext.Current.CancellationToken);
@@ -74,6 +82,8 @@ public sealed class OwnedProcessTests
     [Fact]
     public async Task KillingOwnerWithoutTreeCleanup_ClosesJobAndKillsDescendants()
     {
+
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Requires Windows Job Objects.");
 
         using var owner = Process.Start(new ProcessStartInfo(Helper, "owner")
         {

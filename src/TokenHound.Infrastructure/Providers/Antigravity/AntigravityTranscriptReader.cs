@@ -122,7 +122,8 @@ public sealed class AntigravityTranscriptReader
         var options = new EnumerationOptions
         {
             RecurseSubdirectories = true,
-            IgnoreInaccessible = true
+            IgnoreInaccessible = true,
+            AttributesToSkip = FileAttributes.None
         };
 
         foreach (var baseDir in _searchDirectories)

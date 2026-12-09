@@ -4,26 +4,26 @@
 
 # TokenHound 🐶
 
-> **A non-intrusive Windows 11 desktop HUD monitoring LLM usage, rate limits, and agent activity across AI coding tools.**
+> **A non-intrusive desktop HUD for Windows 11 and Linux (Wayland) monitoring LLM usage, rate limits, and agent activity across AI coding tools.**
 
 [![CI](https://github.com/dougcunha/TokenHound/actions/workflows/ci.yml/badge.svg)](https://github.com/dougcunha/TokenHound/actions/workflows/ci.yml)
 [![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet)](https://dotnet.microsoft.com/)
-[![Windows 11](https://img.shields.io/badge/Platform-Windows%2011-0078D4?logo=windows11)](https://www.microsoft.com/windows)
-[![WPF](https://img.shields.io/badge/UI-WPF-blue)](https://github.com/dotnet/wpf)
+[![Windows 11](https://img.shields.io/badge/Platform-Windows%2011%20%7C%20Linux%20Wayland-0078D4?logo=windows11)](https://www.microsoft.com/windows)
+[![UI](https://img.shields.io/badge/UI-WPF%20%7C%20GTK4-blue)](https://github.com/dotnet/wpf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-TokenHound is a lightweight, peripheral desktop notch / HUD crafted specifically for Windows 11. It provides continuous, glanceable insight into token consumption, rate limit reset windows, and live agent activity across local AI coding assistants—without stealing window focus or cluttering your workspace.
+TokenHound is a lightweight, peripheral desktop notch / HUD crafted for Windows 11 and Linux Wayland compositors (`gtk4-layer-shell`). It provides continuous, glanceable insight into token consumption, rate limit reset windows, and live agent activity across local AI coding assistants—without stealing window focus or cluttering your workspace.
 
 ---
 
 ## Key Features
 
 - Dock the HUD at the top left, top center, top right, left edge, or right edge of your chosen monitor. Side placements use a vertical capsule. Drag a docked HUD to slide it along its edge; on the top edge it becomes Top left or Top right at the corners. Choose Free in the Position menu to place it anywhere. Placement is saved across launches.
-- **Zero Focus Disruption (`WS_EX_NOACTIVATE`)**: Built using native Win32 interop so the notch never steals keyboard or window focus from your IDE, terminal, or browser.
+- **Zero Focus Disruption**: On Windows 11, native Win32 interop (`WS_EX_NOACTIVATE` / `MA_NOACTIVATE`) prevents stealing focus. On Linux Wayland, GTK4 with `gtk4-layer-shell` (`zwlr_layer_surface_v1`) renders as an always-on-top layer surface with keyboard mode `None`.
 - Adjust HUD size in Settings. Changes apply immediately and are saved across launches.
 - Translucent (Acrylic) HUD background on Windows 11, on by default and switchable in Settings > General, with a transparency slider from 0 to 50 % (default 7 %; higher values reduce contrast over bright backgrounds). Settings explains why when Windows keeps it off. The HUD uses the solid background while Windows transparency effects are off, or while energy saver or high contrast is on.
-- Enable or disable startup at Windows logon in Settings, with support for the installer's startup option.
-- **"Borrow, Don't Own" Principle**: Never initiates competing logins or asks for raw passwords. TokenHound safely reads existing local sessions (Windows Credential Manager, DPAPI, SQLite WAL databases) in read-only mode (`FileShare.ReadWrite | FileShare.Delete`).
+- Enable or disable startup at logon in Settings (Windows shortcut/installer support or XDG autostart `.desktop` entry on Linux).
+- **"Borrow, Don't Own" Principle**: Never initiates competing logins or asks for raw passwords. TokenHound safely reads existing local sessions (Windows Credential Manager / DPAPI on Windows, Secret Service `secret-tool` on Linux, and SQLite WAL databases in read-only mode with `FileShare.ReadWrite | FileShare.Delete`).
 - **Zero Fake Data**: Strictly reports honest telemetry. If an API provider only exposes remaining quota without a total limit, TokenHound will never invent percentages or artificial denominators.
 - **HTTP 429 Resilience & Persistence**: Backoff deadlines and rate-limit states are persisted to `%LOCALAPPDATA%\TokenHound\`, guaranteeing that restart cycles will never hammer provider endpoints under active penalty windows.
 - **Self-Updating from GitHub Releases**: Checks the latest stable release periodically (every 24 h by default) and from the tray or HUD menu ("Check for Updates…"), asks before installing, verifies the download (size and SHA-256 when published), and restarts on the new version. See [Updates](#updates).
@@ -79,17 +79,25 @@ TokenHound/
 │   │   ├── Contracts/                      # IUsageProvider, IActivityMonitor, ICredentialStore
 │   │   └── Policies/                       # BackoffCalculator, RateLimitPolicy, RefreshSchedulePolicy
 │   │
-│   ├── TokenHound.Infrastructure/          # Windows 11 OS interop, storage, and providers (net10.0)
+│   ├── TokenHound.Infrastructure/          # OS interop, storage, and providers (net10.0)
 │   │   ├── Engine/                         # UsageStore, historical state persistence
-│   │   ├── Security/                       # Windows Credential Manager P/Invoke, DPAPI
+│   │   ├── Security/                       # Credential Manager / DPAPI (Windows) & Secret Service (Linux)
 │   │   ├── Storage/                        # SQLite WAL reader, safe shared file access
-│   │   ├── System/                         # Process discovery, TCP table helper, power events
+│   │   ├── System/                         # Process discovery, TCP table / /proc helpers, power events
 │   │   └── Providers/                      # Provider adapters (Claude, Cursor, Codex, Gemini, Copilot, etc.)
 │   │
-│   └── TokenHound.App/                     # Windows Presentation Foundation desktop host (net10.0-windows)
-│       ├── UI/                             # Windows, HUD controls, Bézier geometry, animations
-│       ├── Interop/                        # Win32 window styles, DWM blur, mouse hook
-│       └── ViewModels/                     # MVVM state and provider collection bindings
+│   ├── TokenHound.Presentation/            # Shared cross-platform ViewModels, placement & vector glyphs (net10.0)
+│   │   ├── Presentation/                   # HudPlacementService, HudScale, ApplicationInfo
+│   │   ├── UI/                             # Placement math, tray model, SVG glyph parser
+│   │   └── ViewModels/                     # MVVM state, provider rings, status projection, settings
+│   │
+│   ├── TokenHound.App/                     # Windows Presentation Foundation desktop host (net10.0-windows)
+│   │   ├── UI/                             # WPF windows, HUD controls, Bézier geometry, animations
+│   │   └── Interop/                        # Win32 window styles, DWM blur, mouse hook
+│   │
+│   └── TokenHound.App.Linux/               # Linux Wayland GTK4 + gtk4-layer-shell desktop host (net10.0)
+│       ├── Interop/                        # libgtk4-layer-shell.so.0 P/Invoke bindings
+│       └── UI/                             # GTK4 HUD, Cairo vector rings, D-Bus StatusNotifierItem tray, dialogs
 │
 ├── tests/
 │   ├── TokenHound.Core.Tests/              # Unit tests for domain logic and backoff calculators
@@ -119,10 +127,21 @@ TokenHound updates itself from [GitHub Releases](https://github.com/dougcunha/To
 
 ### Prerequisites
 
-- **Windows 11** (Build 22000 or higher recommended)
-- **[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)** (`10.0.400` or newer)
+- **Windows 11** (Build 22000 or higher recommended) **or Linux (Wayland)** compositor supporting `zwlr_layer_surface_v1` (e.g., COSMIC, Sway, Hyprland, GNOME/KDE with `libgtk4-layer-shell0`)
+- **[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)** (`10.0.400` or newer) — or **.NET 10 Desktop Runtime / .NET 10 Runtime** when running published release binaries
+- **Linux runtime libraries**: `libgtk-4-1` and `libgtk4-layer-shell0` (e.g. `sudo apt install libgtk4-layer-shell0`)
 
-### Building the Project
+### Running on Linux (Release Binary)
+
+Extract `TokenHound-<version>-linux-x64-fxdependent.tar.gz` (or `linux-arm64`) and launch via the bundled `./tokenhound` wrapper so `libgtk4-layer-shell.so.0` is preloaded before GTK initializes:
+
+```bash
+tar -xzf TokenHound-*-linux-x64-fxdependent.tar.gz -C tokenhound
+cd tokenhound
+./tokenhound
+```
+
+### Building & Running from Source
 
 Clone the repository and build using the .NET CLI:
 
@@ -131,9 +150,15 @@ Clone the repository and build using the .NET CLI:
 git clone https://github.com/dougcunha/TokenHound.git
 cd TokenHound
 
-# Restore and build the solution
+# Restore and build the solution (pass -p:EnableWindowsTargeting=true on Linux)
 dotnet restore TokenHound.slnx
 dotnet build TokenHound.slnx --no-restore
+```
+
+To run the Linux GTK4 host from source:
+
+```bash
+./src/TokenHound.App.Linux/run-linux.sh
 ```
 
 ### Running Tests

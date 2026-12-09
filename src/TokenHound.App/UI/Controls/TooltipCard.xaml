@@ -4,8 +4,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:local="clr-namespace:TokenHound.App.UI.Controls"
-             xmlns:vm="clr-namespace:TokenHound.App.ViewModels"
-             xmlns:presentation="clr-namespace:TokenHound.App.Presentation"
+             xmlns:vm="clr-namespace:TokenHound.App.ViewModels;assembly=TokenHound.Presentation"
+             xmlns:presentation="clr-namespace:TokenHound.App.Presentation;assembly=TokenHound.Presentation"
              mc:Ignorable="d"
              Background="Transparent">
 

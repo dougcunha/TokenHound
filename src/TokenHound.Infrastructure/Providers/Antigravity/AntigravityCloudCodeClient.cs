@@ -20,7 +20,8 @@ public sealed class AntigravityCloudCodeClient : IDisposable
     private const string CREDENTIAL_TARGET = "gemini:antigravity";
     private const string ENDPOINT_URL = "https://daily-cloudcode-pa.googleapis.com/v1internal:retrieveUserQuotaSummary";
     private const string EMPTY_PAYLOAD = "{}";
-    private const string USER_AGENT = "antigravity/cli/1.4.3 (aidev_client; os_type=windows; arch=amd64; auth_method=consumer)";
+    private const string WINDOWS_USER_AGENT = "antigravity/cli/1.4.3 (aidev_client; os_type=windows; arch=amd64; auth_method=consumer)";
+    private const string LINUX_USER_AGENT = "antigravity/cli/1.4.3 (aidev_client; os_type=linux; arch=amd64; auth_method=consumer)";
 
     private readonly HttpClient _httpClient;
     private readonly ICredentialStore _credentialStore;
@@ -38,7 +39,7 @@ public sealed class AntigravityCloudCodeClient : IDisposable
         ICredentialStore? credentialStore = null,
         string? credentialsFilePath = null)
     {
-        _credentialStore = credentialStore ?? new WindowsCredentialManager();
+        _credentialStore = credentialStore ?? PlatformCredentialStore.CreateDefault();
 
         if (httpClient is not null)
         {
@@ -122,7 +123,8 @@ public sealed class AntigravityCloudCodeClient : IDisposable
 
         using var request = new HttpRequestMessage(HttpMethod.Post, ENDPOINT_URL);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-        request.Headers.TryAddWithoutValidation("User-Agent", USER_AGENT);
+        var userAgent = OperatingSystem.IsLinux() ? LINUX_USER_AGENT : WINDOWS_USER_AGENT;
+        request.Headers.TryAddWithoutValidation("User-Agent", userAgent);
         request.Content = new StringContent(EMPTY_PAYLOAD, Encoding.UTF8, "application/json");
 
         using var response = await _httpClient.SendAsync(

@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\TokenHound.Core\TokenHound.Core.csproj" />
     <ProjectReference Include="..\TokenHound.Infrastructure\TokenHound.Infrastructure.csproj" />
+    <ProjectReference Include="..\TokenHound.Presentation\TokenHound.Presentation.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

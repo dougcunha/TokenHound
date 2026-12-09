@@ -49,7 +49,7 @@ public sealed record ApplicationInfo
     /// Gets application metadata for the current running application.
     /// </summary>
     public static ApplicationInfo Current
-        => FromAssembly(typeof(ApplicationInfo).Assembly);
+        => FromAssembly(ResolveDefaultAssembly());
 
     /// <summary>
     /// Reads application metadata from the specified assembly.
@@ -67,7 +67,7 @@ public sealed record ApplicationInfo
     public static ApplicationInfo FromAssembly(Assembly? assembly = null)
     {
 
-        var targetAssembly = assembly ?? typeof(ApplicationInfo).Assembly;
+        var targetAssembly = assembly ?? ResolveDefaultAssembly();
         var informationalVersion = targetAssembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
 
         string displayVersion;
@@ -92,6 +92,9 @@ public sealed record ApplicationInfo
             DisplayVersion = displayVersion
         };
     }
+
+    private static Assembly ResolveDefaultAssembly()
+        => Assembly.GetEntryAssembly() ?? typeof(ApplicationInfo).Assembly;
 
     private static bool IsValidVersion(Version? version)
         => version is not null && (version.Major > 0 || version.Minor > 0 || version.Build > 0 || version.Revision > 0);

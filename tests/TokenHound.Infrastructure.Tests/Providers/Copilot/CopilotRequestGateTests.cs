@@ -142,7 +142,11 @@ public sealed partial class CopilotRequestGateTests
 
             Directory.CreateDirectory(dir);
             File.WriteAllText(archive.StatePath, "{}");
-            File.SetAttributes(archive.StatePath, FileAttributes.ReadOnly);
+
+            if (OperatingSystem.IsWindows())
+                File.SetAttributes(archive.StatePath, FileAttributes.ReadOnly);
+            else
+                File.SetUnixFileMode(dir, UnixFileMode.UserRead | UnixFileMode.UserExecute);
 
             try
             {
@@ -159,7 +163,13 @@ public sealed partial class CopilotRequestGateTests
             }
             finally
             {
-                File.SetAttributes(archive.StatePath, FileAttributes.Normal);
+                if (OperatingSystem.IsWindows())
+                    File.SetAttributes(archive.StatePath, FileAttributes.Normal);
+                else
+                    File.SetUnixFileMode(
+                        dir,
+                        UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+                    );
             }
         }
         finally

@@ -59,6 +59,8 @@ public sealed class CodexAppServerClientTests
     public void FindExecutable_WhenInstalledInLocalAppData_ReturnsCodexPath()
     {
 
+        Assert.SkipUnless(OperatingSystem.IsWindows(), "Tests Windows ChatGPT Desktop LocalAppData path.");
+
         var tempDirectory = Path.Combine(Path.GetTempPath(), $"codex_executable_{Guid.NewGuid():N}");
         var expectedPath = Path.Combine(tempDirectory, Path.Combine("Programs", "ChatGPT", "resources"), "codex.exe");
         Directory.CreateDirectory(Path.GetDirectoryName(expectedPath)!);

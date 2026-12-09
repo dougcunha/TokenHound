@@ -4,7 +4,8 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:controls="clr-namespace:TokenHound.App.UI.Controls"
-        xmlns:presentation="clr-namespace:TokenHound.App.Presentation"
+        xmlns:presentation="clr-namespace:TokenHound.App.Presentation;assembly=TokenHound.Presentation"
+        xmlns:dock="clr-namespace:TokenHound.App.Presentation"
         mc:Ignorable="d"
         Title="TokenHound"
         Icon="../../Assets/logo.ico"
@@ -92,7 +93,7 @@
             <ItemsControl ItemsSource="{Binding Rings}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Orientation="{Binding Orientation, Source={x:Static presentation:HudDockLayout.Current}}" />
+                        <StackPanel Orientation="{Binding Orientation, Source={x:Static dock:HudDockLayout.Current}}" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
@@ -103,7 +104,7 @@
                                                GlyphScale="{Binding GlyphScale}"
                                                Status="{Binding Status}"
                                                IsBusy="{Binding IsBusy}"
-                                               Margin="{Binding RingMargin, Source={x:Static presentation:HudDockLayout.Current}}" />
+                                               Margin="{Binding RingMargin, Source={x:Static dock:HudDockLayout.Current}}" />
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>

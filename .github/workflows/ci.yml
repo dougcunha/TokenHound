@@ -86,3 +86,60 @@ jobs:
           name: TokenHound-Setup-win-x64
           path: dist/TokenHound-Setup-*.exe
           retention-days: 30
+
+  build-test-linux:
+    name: Build + test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore
+        run: dotnet restore TokenHound.slnx --nologo
+
+      - name: Build (Release)
+        run: dotnet build TokenHound.slnx --no-restore -c Release -p:EnableWindowsTargeting=true --nologo
+
+      - name: Test
+        shell: bash
+        run: |
+          projects=(
+            "tests/TokenHound.Core.Tests/TokenHound.Core.Tests.csproj"
+            "tests/TokenHound.Infrastructure.Tests/TokenHound.Infrastructure.Tests.csproj"
+          )
+          for project in "${projects[@]}"; do
+            dotnet run --project "$project" --no-build --no-restore -c Release -- --minimum-expected-tests 1
+          done
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          ref_name="${{ github.ref_name }}"
+          if [[ "$ref_name" =~ ^v(.+)$ ]]; then
+            version="${BASH_REMATCH[1]}"
+          else
+            version="0.0.0-ci.${{ github.run_number }}"
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish single-file (framework-dependent, linux-x64)
+        run: |
+          dotnet publish src/TokenHound.App.Linux/TokenHound.App.Linux.csproj \
+            -c Release -r linux-x64 --self-contained false \
+            -p:PublishSingleFile=true \
+            -p:Version=${{ steps.version.outputs.value }} \
+            -o publish/linux-x64 --nologo
+          chmod +x publish/linux-x64/TokenHound.App.Linux publish/linux-x64/tokenhound
+
+      - name: Upload single-file artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TokenHound-linux-x64-singlefile
+          path: publish/linux-x64/
+          retention-days: 7

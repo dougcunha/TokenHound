@@ -36,6 +36,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\TokenHound.Core\TokenHound.Core.csproj" />
     <ProjectReference Include="..\..\src\TokenHound.Infrastructure\TokenHound.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\TokenHound.Presentation\TokenHound.Presentation.csproj" />
     <ProjectReference Include="..\TokenHound.ProcessTestHelper\TokenHound.ProcessTestHelper.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>
 
@@ -50,66 +51,6 @@
     <Compile Include="..\..\src\TokenHound.App\Interop\WindowStyles.cs" Link="Interop\WindowStyles.cs" />
     <Compile Include="..\..\src\TokenHound.App\Interop\HudShadowInterop.cs" Link="Interop\HudShadowInterop.cs" />
     <Compile Include="..\..\src\TokenHound.App\Interop\HudBackdropInterop.cs" Link="Interop\HudBackdropInterop.cs" />
-    <Compile Include="..\..\src\TokenHound.App\Presentation\HudBackdropPreference.cs" Link="Presentation\HudBackdropPreference.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudBackdropMode.cs" Link="Placement\HudBackdropMode.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudBackdropInputs.cs" Link="Placement\HudBackdropInputs.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudBackdropPolicy.cs" Link="Placement\HudBackdropPolicy.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\HudBackdropSettingsViewModel.cs" Link="ViewModels\HudBackdropSettingsViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\Presentation\ApplicationInfo.cs" Link="Presentation\ApplicationInfo.cs" />
-    <Compile Include="..\..\src\TokenHound.App\Presentation\HudScale.cs" Link="Presentation\HudScale.cs" />
-    <Compile Include="..\..\src\TokenHound.App\Presentation\HudPlacementContext.cs" Link="Presentation\HudPlacementContext.cs" />
-    <Compile Include="..\..\src\TokenHound.App\Presentation\HudPlacementService.cs" Link="Presentation\HudPlacementService.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\ScreenBounds.cs" Link="Placement\ScreenBounds.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\NotchPlacement.cs" Link="Placement\NotchPlacement.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\DisplayInfo.cs" Link="Placement\DisplayInfo.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\DisplayResolution.cs" Link="Placement\DisplayResolution.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\DisplayResolver.cs" Link="Placement\DisplayResolver.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudEdge.cs" Link="Placement\HudEdge.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudEdgeLayout.cs" Link="Placement\HudEdgeLayout.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudContourLayout.cs" Link="Placement\HudContourLayout.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudContourFrame.cs" Link="Placement\HudContourFrame.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudContourSegment.cs" Link="Placement\HudContourSegment.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudContourPoint.cs" Link="Placement\HudContourPoint.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Placement\HudContourTransform.cs" Link="Placement\HudContourTransform.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\CadenceSettingsViewModel.cs" Link="ViewModels\CadenceSettingsViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderBadgeState.cs" Link="ViewModels\ProviderBadgeState.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderBadgeResolver.cs" Link="ViewModels\ProviderBadgeResolver.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderCatalog.cs" Link="ViewModels\ProviderCatalog.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderRingViewModel.cs" Link="ViewModels\ProviderRingViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderRingViewModel.Status.cs" Link="ViewModels\ProviderRingViewModel.Status.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\NotchViewModel.cs" Link="ViewModels\NotchViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\HudFeed\HudFeedProjection.cs" Link="HudFeed\HudFeedProjection.cs" />
-    <Compile Include="..\..\src\TokenHound.App\HudFeed\HudFeedPublisher.cs" Link="HudFeed\HudFeedPublisher.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\HudActionsViewModel.cs" Link="ViewModels\HudActionsViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderToggleViewModel.cs" Link="ViewModels\ProviderToggleViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderUsageRow.cs" Link="ViewModels\ProviderUsageRow.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderUsageRowFactory.cs" Link="ViewModels\ProviderUsageRowFactory.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderUsageRowFactory.Copilot.cs" Link="ViewModels\ProviderUsageRowFactory.Copilot.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderUsageRowFactory.Cline.cs" Link="ViewModels\ProviderUsageRowFactory.Cline.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderUsageRowFactory.Claude.cs" Link="ViewModels\ProviderUsageRowFactory.Claude.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\SettingsViewModel.cs" Link="ViewModels\SettingsViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\UsageLevel.cs" Link="ViewModels\UsageLevel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderStatusColumn.cs" Link="ViewModels\ProviderStatusColumn.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderStatusAccount.cs" Link="ViewModels\ProviderStatusAccount.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderStatusGroup.cs" Link="ViewModels\ProviderStatusGroup.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderStatusFormatter.cs" Link="ViewModels\ProviderStatusFormatter.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderStatusProjection.cs" Link="ViewModels\ProviderStatusProjection.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\ProviderStatusViewModel.cs" Link="ViewModels\ProviderStatusViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\UpdateDialogDependencies.cs" Link="ViewModels\UpdateDialogDependencies.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\UpdateDialogState.cs" Link="ViewModels\UpdateDialogState.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\UpdateMessages.cs" Link="ViewModels\UpdateMessages.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\StartupSettingsViewModel.cs" Link="ViewModels\StartupSettingsViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\HudSizeSettingsViewModel.cs" Link="ViewModels\HudSizeSettingsViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\HudPlacementSettingsViewModel.cs" Link="ViewModels\HudPlacementSettingsViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\UpdateSettingsViewModel.cs" Link="ViewModels\UpdateSettingsViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\UpdateViewModel.cs" Link="ViewModels\UpdateViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\ViewModels\UpdateViewModel.Apply.cs" Link="ViewModels\UpdateViewModel.Apply.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Tray\ITrayIcon.cs" Link="Tray\ITrayIcon.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Tray\NotchVisibilityController.cs" Link="Tray\NotchVisibilityController.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Tray\TrayMenuItemKey.cs" Link="Tray\TrayMenuItemKey.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Tray\TrayMenuModel.cs" Link="Tray\TrayMenuModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Tray\TrayIconViewModel.cs" Link="Tray\TrayIconViewModel.cs" />
-    <Compile Include="..\..\src\TokenHound.App\UI\Tray\TrayIconHost.cs" Link="Tray\TrayIconHost.cs" />
   </ItemGroup>
 
 </Project>

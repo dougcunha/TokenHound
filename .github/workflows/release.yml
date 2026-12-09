@@ -73,9 +73,62 @@ jobs:
           path: dist/
           retention-days: 30
 
+  publish-linux:
+    name: Publish ${{ matrix.rid }} (single-file, framework-dependent)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rid: [linux-x64, linux-arm64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Resolve version
+        id: version
+        shell: bash
+        run: |
+          override="${{ inputs.version }}"
+          ref_name="${{ github.ref_name }}"
+          if [[ -n "${override//[[:space:]]/}" ]]; then
+            version="${override#v}"
+          elif [[ "$ref_name" =~ ^v(.+)$ ]]; then
+            version="${BASH_REMATCH[1]}"
+          else
+            version="0.0.0-ci.${{ github.run_number }}"
+          fi
+          echo "value=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Publish single-file (framework-dependent)
+        run: |
+          dotnet publish src/TokenHound.App.Linux/TokenHound.App.Linux.csproj \
+            -c Release -r ${{ matrix.rid }} --self-contained false \
+            -p:PublishSingleFile=true \
+            -p:Version=${{ steps.version.outputs.value }} \
+            -o publish/${{ matrix.rid }} --nologo
+          chmod +x publish/${{ matrix.rid }}/TokenHound.App.Linux publish/${{ matrix.rid }}/tokenhound
+
+      - name: Pack artifact
+        shell: bash
+        run: |
+          mkdir -p dist
+          tar -czf "dist/TokenHound-${{ steps.version.outputs.value }}-${{ matrix.rid }}-fxdependent.tar.gz" -C "publish/${{ matrix.rid }}" .
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TokenHound-${{ matrix.rid }}
+          path: dist/
+          retention-days: 30
+
   release:
     name: GitHub Release
-    needs: publish
+    needs: [publish, publish-linux]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     steps:
@@ -90,5 +143,6 @@ jobs:
         with:
           files: |
             dist/*.zip
+            dist/*.tar.gz
             dist/*Setup*.exe
           generate_release_notes: true

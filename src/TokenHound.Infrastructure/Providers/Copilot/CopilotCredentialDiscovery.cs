@@ -43,7 +43,7 @@ public sealed class CopilotCredentialDiscovery
         Func<string, string?>? environmentReader = null,
         Func<CancellationToken, ValueTask<string?>>? ghTokenReader = null)
     {
-        _credentialStore = credentialStore ?? new WindowsCredentialManager();
+        _credentialStore = credentialStore ?? PlatformCredentialStore.CreateDefault();
         _targetResolver = targetResolver ?? new CopilotCredentialTargetResolver();
         _configReader = configReader ?? new CopilotConfigReader();
         _environmentReader = environmentReader ?? Environment.GetEnvironmentVariable;

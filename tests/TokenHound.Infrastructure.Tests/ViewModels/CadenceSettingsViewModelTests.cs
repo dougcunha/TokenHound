@@ -36,6 +36,12 @@ public sealed class CadenceSettingsViewModelTests : IDisposable
     public void Dispose()
     {
 
+        if (!OperatingSystem.IsWindows() && Directory.Exists(_tempDirectory))
+            File.SetUnixFileMode(
+                _tempDirectory,
+                UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute
+            );
+
         if (File.Exists(_settingsFilePath))
             File.SetAttributes(_settingsFilePath, FileAttributes.Normal);
 
@@ -238,7 +244,11 @@ public sealed class CadenceSettingsViewModelTests : IDisposable
         var (viewModel, _, _) = CreateViewModel(store);
 
         File.WriteAllText(_settingsFilePath, "{ \"Refresh\": { \"ActiveIntervalSeconds\": 180 } }");
-        File.SetAttributes(_settingsFilePath, FileAttributes.ReadOnly);
+
+        if (OperatingSystem.IsWindows())
+            File.SetAttributes(_settingsFilePath, FileAttributes.ReadOnly);
+        else
+            File.SetUnixFileMode(_tempDirectory, UnixFileMode.UserRead | UnixFileMode.UserExecute);
 
         viewModel.ActiveIntervalSeconds = 60;
         viewModel.IdleIntervalSeconds = 120;
