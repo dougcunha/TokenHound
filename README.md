@@ -123,23 +123,60 @@ TokenHound updates itself from [GitHub Releases](https://github.com/dougcunha/To
 
 ---
 
+## Linux Installation
+
+### Requirements
+
+- A **Wayland compositor** supporting `zwlr_layer_surface_v1` (e.g., Pop!_OS COSMIC, Sway, Hyprland, KDE Plasma; falls back to a regular window on unsupported sessions)
+- **[.NET 10 Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)** (`10.0` or newer)
+- **System libraries**: `libgtk-4-1`, `libgtk4-layer-shell0`, and optionally `libsecret-tools` (`secret-tool`) for GNOME Keyring / Secret Service credential borrowing
+
+### 1. Install system dependencies
+
+**Ubuntu / Debian / Pop!_OS:**
+
+```bash
+sudo apt install libgtk-4-1 libgtk4-layer-shell0 libsecret-tools
+```
+
+**Fedora:**
+
+```bash
+sudo dnf install gtk4 gtk4-layer-shell libsecret
+```
+
+**Arch Linux:**
+
+```bash
+sudo pacman -S gtk4 gtk4-layer-shell libsecret
+```
+
+### 2. Download and install the release archive
+
+Download `TokenHound-<version>-linux-x64-fxdependent.tar.gz` (or `linux-arm64`) from [GitHub Releases](https://github.com/dougcunha/TokenHound/releases), then extract and link the `tokenhound` launcher script:
+
+```bash
+mkdir -p ~/.local/opt/tokenhound ~/.local/bin
+tar -xzf TokenHound-*-linux-x64-fxdependent.tar.gz -C ~/.local/opt/tokenhound
+ln -sf ~/.local/opt/tokenhound/tokenhound ~/.local/bin/tokenhound
+tokenhound
+```
+
+> [!NOTE]
+> Always launch TokenHound using `tokenhound` (rather than `TokenHound.App.Linux` directly) so `libgtk4-layer-shell.so.0` is preloaded via `LD_PRELOAD` before GTK initializes, allowing the HUD to render as a non-focus-stealing Wayland layer surface. Ensure `~/.local/bin` is in your `PATH` (or invoke `~/.local/opt/tokenhound/tokenhound`).
+
+### 3. Autostart on login
+
+Open **Settings > General** and enable **Start TokenHound on login (XDG Autostart)** to create `~/.config/autostart/tokenhound.desktop` pointing to the `tokenhound` launcher.
+
+---
+
 ## Getting Started
 
 ### Prerequisites
 
-- **Windows 11** (Build 22000 or higher recommended) **or Linux (Wayland)** compositor supporting `zwlr_layer_surface_v1` (e.g., COSMIC, Sway, Hyprland, GNOME/KDE with `libgtk4-layer-shell0`)
-- **[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)** (`10.0.400` or newer) — or **.NET 10 Desktop Runtime / .NET 10 Runtime** when running published release binaries
-- **Linux runtime libraries**: `libgtk-4-1` and `libgtk4-layer-shell0` (e.g. `sudo apt install libgtk4-layer-shell0`)
-
-### Running on Linux (Release Binary)
-
-Extract `TokenHound-<version>-linux-x64-fxdependent.tar.gz` (or `linux-arm64`) and launch via the bundled `./tokenhound` wrapper so `libgtk4-layer-shell.so.0` is preloaded before GTK initializes:
-
-```bash
-tar -xzf TokenHound-*-linux-x64-fxdependent.tar.gz -C tokenhound
-cd tokenhound
-./tokenhound
-```
+- **Windows 11** (Build 22000 or higher recommended) or **Linux (Wayland)** with the dependencies listed in [Linux Installation](#linux-installation)
+- **[.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)** (`10.0.400` or newer)
 
 ### Building & Running from Source
 
@@ -150,9 +187,13 @@ Clone the repository and build using the .NET CLI:
 git clone https://github.com/dougcunha/TokenHound.git
 cd TokenHound
 
-# Restore and build the solution (pass -p:EnableWindowsTargeting=true on Linux)
+# Windows
 dotnet restore TokenHound.slnx
 dotnet build TokenHound.slnx --no-restore
+
+# Linux (enables targeting the WPF project during solution builds)
+dotnet restore TokenHound.slnx -p:EnableWindowsTargeting=true
+dotnet build TokenHound.slnx --no-restore -p:EnableWindowsTargeting=true
 ```
 
 To run the Linux GTK4 host from source:

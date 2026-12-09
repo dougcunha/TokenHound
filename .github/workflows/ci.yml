@@ -100,7 +100,7 @@ jobs:
           dotnet-version: 10.0.x
 
       - name: Restore
-        run: dotnet restore TokenHound.slnx --nologo
+        run: dotnet restore TokenHound.slnx -p:EnableWindowsTargeting=true --nologo
 
       - name: Build (Release)
         run: dotnet build TokenHound.slnx --no-restore -c Release -p:EnableWindowsTargeting=true --nologo
