@@ -37,6 +37,7 @@ internal static class NotchContextMenu
         AddButton(menuBox, popover, FormatCheck(overlapTopBar, "Overlap Top Bar"), toggleOverlap);
         menuBox.Append(Gtk.Separator.New(Gtk.Orientation.Horizontal));
         AddButton(menuBox, popover, "Settings…", actions.ShowSettings);
+        AddButton(menuBox, popover, "Check for Updates…", actions.CheckForUpdates);
         AddButton(menuBox, popover, "About…", actions.ShowAbout);
         AddButton(menuBox, popover, "Hide Notch", hideNotch);
         AddButton(menuBox, popover, "Exit", () => _ = actions.ShutdownAsync());

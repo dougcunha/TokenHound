@@ -130,4 +130,6 @@ internal interface IFreedesktopNotifications : IDBusObject
         IDictionary<string, object> hints,
         int expireTimeout
     );
+
+    Task<IDisposable> WatchActionInvokedAsync(Action<(uint id, string actionKey)> handler);
 }

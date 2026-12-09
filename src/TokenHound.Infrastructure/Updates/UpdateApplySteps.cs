@@ -15,6 +15,9 @@ public sealed record UpdateApplySteps
     /// <summary>Gets how the running copy was installed.</summary>
     public required InstallMode Mode { get; init; }
 
+    /// <summary>Gets the operating system platform of the running process.</summary>
+    public OSPlatform Platform { get; init; } = OSPlatform.Windows;
+
     /// <summary>Gets the architecture of the running process.</summary>
     public required Architecture Architecture { get; init; }
 

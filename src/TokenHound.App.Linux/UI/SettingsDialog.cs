@@ -19,6 +19,7 @@ internal sealed class SettingsDialog
     private readonly HudPlacementService _placement;
     private readonly LinuxDisplayCatalog _displays;
     private readonly Func<HudPlacementContext> _contextFactory;
+    private readonly Func<UpdateSettingsViewModel?> _updateSettingsFactory;
     private readonly Action<Action> _dispatch;
     private Gtk.Window? _window;
     private SettingsViewModel? _viewModel;
@@ -32,6 +33,7 @@ internal sealed class SettingsDialog
         HudPlacementService placement,
         LinuxDisplayCatalog displays,
         Func<HudPlacementContext> contextFactory,
+        Func<UpdateSettingsViewModel?> updateSettingsFactory,
         Action<Action> dispatch)
     {
 
@@ -43,6 +45,7 @@ internal sealed class SettingsDialog
         _placement = placement;
         _displays = displays;
         _contextFactory = contextFactory;
+        _updateSettingsFactory = updateSettingsFactory;
         _dispatch = dispatch;
     }
 
@@ -64,6 +67,7 @@ internal sealed class SettingsDialog
             _rateLimitPolicy
         );
         var hudSize = HudSizeSettingsViewModel.Create(_hudSizeStore, HudScale.Current);
+        var updates = _updateSettingsFactory();
 
         _viewModel = new SettingsViewModel(
             _usageStore,
@@ -72,7 +76,8 @@ internal sealed class SettingsDialog
             cadence
         )
         {
-            HudSize = hudSize
+            HudSize = hudSize,
+            Updates = updates
         };
 
         _window = Gtk.Window.New();
@@ -81,7 +86,7 @@ internal sealed class SettingsDialog
         _window.SetDefaultSize(520, 620);
         _window.AddCssClass("th-dialog");
 
-        _window.SetChild(BuildContent(_viewModel, cadence, hudSize));
+        _window.SetChild(BuildContent(_viewModel, cadence, hudSize, updates));
         _window.OnCloseRequest += OnCloseRequest;
         _window.Present();
     }
@@ -92,7 +97,8 @@ internal sealed class SettingsDialog
     private Gtk.Box BuildContent(
         SettingsViewModel viewModel,
         CadenceSettingsViewModel cadence,
-        HudSizeSettingsViewModel hudSize)
+        HudSizeSettingsViewModel hudSize,
+        UpdateSettingsViewModel? updates)
     {
 
         var root = Gtk.Box.New(Gtk.Orientation.Vertical, 10);
@@ -119,14 +125,17 @@ internal sealed class SettingsDialog
         stack.AddNamed(SettingsCadenceTab.Build(cadence), "cadence");
         stack.AddNamed(SettingsGeneralTab.Build(_placement, _displays, _contextFactory, hudSize), "general");
 
-        root.Append(BuildTabBar(stack));
+        if (updates is not null)
+            stack.AddNamed(SettingsUpdatesTab.Build(updates), "updates");
+
+        root.Append(BuildTabBar(stack, updates is not null));
         root.Append(stack);
         root.Append(BuildFooter());
 
         return root;
     }
 
-    private static Gtk.Box BuildTabBar(Gtk.Stack stack)
+    private static Gtk.Box BuildTabBar(Gtk.Stack stack, bool includeUpdates)
     {
 
         var bar = Gtk.Box.New(Gtk.Orientation.Horizontal, 6);
@@ -160,6 +169,10 @@ internal sealed class SettingsDialog
         AddTab("providers", "Providers");
         AddTab("cadence", "Cadence & Rate Limits");
         AddTab("general", "General");
+
+        if (includeUpdates)
+            AddTab("updates", "Updates");
+
         Select("providers");
 
         return bar;

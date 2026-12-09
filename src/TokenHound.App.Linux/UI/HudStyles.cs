@@ -43,6 +43,9 @@ internal static class HudStyles
         .th-entry { background-color: #18181B; color: #F4F4F5; border: 1px solid #3F3F46; border-radius: 6px; padding: 6px 10px; min-height: 30px; }
         .th-entry:focus { border-color: #3B82F6; }
         .th-error-text { color: #FCA5A5; font-size: 11px; }
+        .th-success-text { color: #81C784; font-size: 12px; font-weight: 500; }
+        .th-link-button { background: transparent; border: none; padding: 0; color: #60A5FA; font-size: 12px; }
+        .th-link-button:hover { text-decoration: underline; color: #93C5FD; }
         .th-badge { border-radius: 10px; padding: 2px 10px; font-size: 11px; font-weight: 600; }
         .badge-ok { background-color: rgba(46, 125, 50, 0.22); color: #81C784; }
         .badge-stale { background-color: rgba(84, 110, 122, 0.22); color: #B0BEC5; }
@@ -57,6 +60,7 @@ internal static class HudStyles
         progressbar.th-bar.level-normal progress { background-color: #10B981; }
         progressbar.th-bar.level-warning progress { background-color: #F59E0B; }
         progressbar.th-bar.level-critical progress { background-color: #EF4444; }
+        progressbar.th-bar.level-accent progress { background-color: #3B82F6; }
         """;
 
     public static void Apply()

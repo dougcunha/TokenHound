@@ -2,13 +2,14 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Formats.Tar;
 using System.IO;
 using System.IO.Compression;
 
 namespace TokenHound.Infrastructure.Updates;
 
 /// <summary>
-/// Applies a verified portable zip in place: extracts it, renames each existing file to <c>.old</c>, moves the new
+/// Applies a verified portable archive (zip or tar.gz) in place: extracts it, renames each existing file to <c>.old</c>, moves the new
 /// file in, journals the swap, and starts the new executable with <c>--updated</c>. Any failure restores the previous files.
 /// </summary>
 public sealed class PortableUpdateApplier
@@ -19,6 +20,8 @@ public sealed class PortableUpdateApplier
     public const string UPDATED_ARGUMENT = "--updated";
 
     private const string STAGING_FOLDER_NAME = "staging";
+    private const string TAR_GZ_SUFFIX = ".tar.gz";
+    private const string LINUX_BINARY_NAME = "TokenHound.App.Linux";
 
     private static readonly ILogger LOGGER = Log.ForContext<PortableUpdateApplier>();
 
@@ -64,7 +67,15 @@ public sealed class PortableUpdateApplier
         {
 
             var files = Extract(zipPath, stagingDirectory, executableName);
-            Swap(new SwapPlan(stagingDirectory, appDirectory, files), swapped);
+            Swap(
+                new SwapPlan(
+                    stagingDirectory,
+                    appDirectory,
+                    files,
+                    executableName
+                ),
+                swapped
+            );
             StartUpdated(Path.Combine(appDirectory, executableName), appDirectory);
         }
         catch (Exception ex)
@@ -84,16 +95,31 @@ public sealed class PortableUpdateApplier
         }
     }
 
-    private static IReadOnlyList<string> Extract(string zipPath, string stagingDirectory, string executableName)
+    private static IReadOnlyList<string> Extract(string archivePath, string stagingDirectory, string executableName)
     {
 
         TryDeleteDirectory(stagingDirectory);
-        ZipFile.ExtractToDirectory(zipPath, stagingDirectory);
+
+        if (archivePath.EndsWith(TAR_GZ_SUFFIX, StringComparison.OrdinalIgnoreCase))
+            ExtractTarGz(archivePath, stagingDirectory);
+        else
+            ZipFile.ExtractToDirectory(archivePath, stagingDirectory);
 
         if (!File.Exists(Path.Combine(stagingDirectory, executableName)))
             throw new UpdateApplyException($"The update archive does not contain {executableName}.");
 
         return UpdateSwapJournal.ListRelativeFiles(stagingDirectory);
+    }
+
+    private static void ExtractTarGz(string archivePath, string stagingDirectory)
+    {
+
+        Directory.CreateDirectory(stagingDirectory);
+
+        using var fileStream = File.OpenRead(archivePath);
+        using var gzipStream = new GZipStream(fileStream, CompressionMode.Decompress);
+
+        TarFile.ExtractToDirectory(gzipStream, stagingDirectory, overwriteFiles: true);
     }
 
     private void Swap(SwapPlan plan, List<SwappedFile> swapped)
@@ -105,6 +131,7 @@ public sealed class PortableUpdateApplier
         {
             var target = Path.Combine(plan.AppDirectory, relativePath);
             var hadOriginal = File.Exists(target);
+            var sourcePath = Path.Combine(plan.StagingDirectory, relativePath);
 
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
 
@@ -112,8 +139,40 @@ public sealed class PortableUpdateApplier
                 File.Move(target, target + UpdateSwapJournal.OLD_SUFFIX, true);
 
             swapped.Add(new SwappedFile(target, hadOriginal));
-            File.Move(Path.Combine(plan.StagingDirectory, relativePath), target);
+            MoveStagedFile(sourcePath, target, plan.ExecutableName);
         }
+    }
+
+    private static void MoveStagedFile(string sourcePath, string target, string executableName)
+    {
+
+        if (OperatingSystem.IsWindows())
+        {
+            File.Move(sourcePath, target);
+
+            return;
+        }
+
+        var stagedMode = File.GetUnixFileMode(sourcePath);
+        File.Move(sourcePath, target);
+        EnsureUnixFileMode(target, stagedMode, executableName);
+    }
+
+    private static void EnsureUnixFileMode(string path, UnixFileMode stagedMode, string executableName)
+    {
+
+        if (OperatingSystem.IsWindows())
+            return;
+
+        var fileName = Path.GetFileName(path);
+        var needsExecute = string.Equals(fileName, executableName, StringComparison.Ordinal)
+            || string.Equals(fileName, LINUX_BINARY_NAME, StringComparison.Ordinal);
+
+        var mode = needsExecute
+            ? stagedMode | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute
+            : stagedMode;
+
+        File.SetUnixFileMode(path, mode);
     }
 
     private void RollBack(List<SwappedFile> swapped, Exception cause)
@@ -171,5 +230,10 @@ public sealed class PortableUpdateApplier
 
     private readonly record struct SwappedFile(string Target, bool HadOriginal);
 
-    private sealed record SwapPlan(string StagingDirectory, string AppDirectory, IReadOnlyList<string> Files);
+    private sealed record SwapPlan(
+        string StagingDirectory,
+        string AppDirectory,
+        IReadOnlyList<string> Files,
+        string ExecutableName
+    );
 }

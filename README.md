@@ -116,10 +116,10 @@ TokenHound updates itself from [GitHub Releases](https://github.com/dougcunha/To
 
 - **When**: a check runs shortly after startup and then whenever the interval has elapsed; a balloon notification (no focus stealing) announces a new stable release. Choose **Check for Updates…** in the tray menu or the HUD right-click menu to check right away. Prereleases are ignored.
 - **Your choice**: the update dialog offers **Update now**, **Later** (asks again at the next due check), and **Skip this version**.
-- **Portable copies** (the `-fxdependent.zip`): the update is downloaded, verified, swapped in place with rollback on failure, and the app restarts. A read-only folder is detected up front and the release page is offered instead.
-- **Installed copies** (the setup): the installer runs silently for the current user (no elevation prompt) and the app restarts. Installed copies are recognized by the `TokenHound.installed` marker next to the executable.
+- **Portable copies** (Windows `-fxdependent.zip` and Linux `-fxdependent.tar.gz`): the update is downloaded, verified, swapped in place with rollback on failure, and the app restarts (`TokenHound.App.exe` on Windows, `tokenhound` on Linux). A read-only folder is detected up front and the release page is offered instead.
+- **Installed copies** (Windows setup): the installer runs silently for the current user (no elevation prompt) and the app restarts. Installed copies are recognized by the `TokenHound.installed` marker next to the executable.
 - **Settings**: **Settings > Updates** turns automatic checks on or off and sets the interval in hours (`0` turns periodic checks off), stored in the `Update` section of `settings.json`.
-- **Rate limits**: GitHub's unauthenticated limit (60 requests per hour) is respected; a `429` deadline is persisted in `%LOCALAPPDATA%\TokenHound\update-state.json` and honored across restarts.
+- **Rate limits**: GitHub's unauthenticated limit (60 requests per hour) is respected; a `429` deadline is persisted in `%LOCALAPPDATA%\TokenHound\update-state.json` (or `~/.local/share/TokenHound/update-state.json` on Linux) and honored across restarts.
 
 ---
 

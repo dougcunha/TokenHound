@@ -19,12 +19,14 @@ public sealed class UpdateAssetSelectorTests
             Asset("TokenHound-1.4.0-win-x64-fxdependent.zip"),
             Asset("TokenHound-1.4.0-win-arm64-fxdependent.zip"),
             Asset("TokenHound-Setup-1.4.0-win-x64.exe"),
-            Asset("TokenHound-Setup-1.4.0-win-arm64.exe")
+            Asset("TokenHound-Setup-1.4.0-win-arm64.exe"),
+            Asset("TokenHound-1.4.0-linux-x64-fxdependent.tar.gz"),
+            Asset("TokenHound-1.4.0-linux-arm64-fxdependent.tar.gz")
         ]
     };
 
     /// <summary>
-    /// Verifies that each install mode and architecture maps to its asset.
+    /// Verifies that each install mode and architecture maps to its asset on Windows and Linux.
     /// </summary>
     [Theory]
     [InlineData(InstallMode.Portable, Architecture.X64, "TokenHound-1.4.0-win-x64-fxdependent.zip")]
@@ -36,6 +38,42 @@ public sealed class UpdateAssetSelectorTests
         var asset = UpdateAssetSelector.Select(RELEASE, mode, architecture);
 
         asset!.Name.Should().Be(expected);
+    }
+
+    /// <summary>
+    /// Verifies that Linux portable mode selects the matching <c>.tar.gz</c> asset and ignores Windows packages.
+    /// </summary>
+    [Theory]
+    [InlineData(Architecture.X64, "TokenHound-1.4.0-linux-x64-fxdependent.tar.gz")]
+    [InlineData(Architecture.Arm64, "TokenHound-1.4.0-linux-arm64-fxdependent.tar.gz")]
+    public void Select_OnLinuxPortable_ReturnsTarGzAsset(Architecture architecture, string expected)
+    {
+        var asset = UpdateAssetSelector.Select(
+            RELEASE,
+            InstallMode.Portable,
+            OSPlatform.Linux,
+            architecture
+        );
+
+        asset!.Name.Should().Be(expected);
+    }
+
+    /// <summary>
+    /// Verifies that unsupported platforms or Linux installed mode return <see langword="null"/>, and Linux ignores Windows zips.
+    /// </summary>
+    [Fact]
+    public void Select_OnLinuxInstalledOrUnsupportedPlatform_ReturnsNull()
+    {
+        UpdateAssetSelector.Select(RELEASE, InstallMode.Installed, OSPlatform.Linux, Architecture.X64).Should().BeNull();
+        UpdateAssetSelector.Select(RELEASE, InstallMode.Portable, OSPlatform.OSX, Architecture.X64).Should().BeNull();
+
+        var windowsOnlyRelease = new ReleaseInfo
+        {
+            TagName = "v1.4.0",
+            Assets = [Asset("TokenHound-1.4.0-win-x64-fxdependent.zip")]
+        };
+
+        UpdateAssetSelector.Select(windowsOnlyRelease, InstallMode.Portable, OSPlatform.Linux, Architecture.X64).Should().BeNull();
     }
 
     /// <summary>

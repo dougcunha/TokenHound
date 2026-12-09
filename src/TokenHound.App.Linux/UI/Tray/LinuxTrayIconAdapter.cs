@@ -19,6 +19,8 @@ internal sealed class LinuxTrayIconAdapter : ITrayIcon
     private readonly DbusMenuObject _menuObject = new();
     private StatusNotifierItemObject? _itemObject;
     private Connection? _connection;
+    private IDisposable? _notificationWatcher;
+    private uint _lastNotificationId;
     private bool _disposed;
 
     public LinuxTrayIconAdapter(Action<Action> dispatch)
@@ -30,11 +32,7 @@ internal sealed class LinuxTrayIconAdapter : ITrayIcon
     }
 
     /// <inheritdoc />
-    public event EventHandler? NotificationClicked
-    {
-        add { }
-        remove { }
-    }
+    public event EventHandler? NotificationClicked;
 
     /// <inheritdoc />
     public event EventHandler? LeftClicked;
@@ -97,6 +95,8 @@ internal sealed class LinuxTrayIconAdapter : ITrayIcon
         _menuObject.MenuOpening -= OnMenuOpening;
         _menuObject.MenuItemInvoked -= OnMenuItemInvoked;
 
+        _notificationWatcher?.Dispose();
+        _notificationWatcher = null;
         _connection?.Dispose();
         _connection = null;
     }
@@ -132,6 +132,7 @@ internal sealed class LinuxTrayIconAdapter : ITrayIcon
 
             var watcher = connection.CreateProxy<IStatusNotifierWatcher>(WATCHER_SERVICE, WATCHER_PATH);
             await watcher.RegisterStatusNotifierItemAsync(serviceName).ConfigureAwait(false);
+            await SubscribeNotificationActionsAsync(connection).ConfigureAwait(false);
 
             Log.Information("Linux StatusNotifierItem tray icon registered as {ServiceName}", serviceName);
         }
@@ -139,6 +140,22 @@ internal sealed class LinuxTrayIconAdapter : ITrayIcon
         {
 
             Log.Warning(ex, "Linux StatusNotifierItem tray registration unavailable; continuing without tray icon");
+        }
+    }
+
+    private async Task SubscribeNotificationActionsAsync(Connection connection)
+    {
+
+        try
+        {
+
+            var notifications = connection.CreateProxy<IFreedesktopNotifications>(NOTIFICATIONS_SERVICE, NOTIFICATIONS_PATH);
+            _notificationWatcher = await notifications.WatchActionInvokedAsync(OnNotificationActionInvoked).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+
+            Log.Debug(ex, "Freedesktop notification action watcher unavailable");
         }
     }
 
@@ -156,13 +173,13 @@ internal sealed class LinuxTrayIconAdapter : ITrayIcon
                 NOTIFICATIONS_PATH
             );
 
-            await notifications.NotifyAsync(
+            _lastNotificationId = await notifications.NotifyAsync(
                 "TokenHound",
                 0,
                 ICON_NAME,
                 title,
                 message,
-                [],
+                ["default", "Review"],
                 new Dictionary<string, object>(),
                 5000
             ).ConfigureAwait(false);
@@ -172,6 +189,15 @@ internal sealed class LinuxTrayIconAdapter : ITrayIcon
 
             Log.Debug(ex, "Freedesktop notification delivery failed");
         }
+    }
+
+    private void OnNotificationActionInvoked((uint id, string actionKey) args)
+    {
+
+        if (args.id == 0 || args.id != _lastNotificationId)
+            return;
+
+        _dispatch(() => NotificationClicked?.Invoke(this, EventArgs.Empty));
     }
 
     private static string ResolveIconThemePath(Uri iconSource)

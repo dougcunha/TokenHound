@@ -2,9 +2,11 @@ using AwesomeAssertions;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Formats.Tar;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
+using System.Text;
 using TokenHound.Infrastructure.Updates;
 using Xunit;
 
@@ -123,6 +125,66 @@ public sealed class PortableUpdateApplierTests : IDisposable
         File.Exists(Path.Combine(_appDirectory, "user-notes.old")).Should().BeTrue();
     }
 
+    /// <summary>
+    /// Verifies that a Linux <c>.tar.gz</c> archive swaps files, preserves executable permissions, and launches the wrapper with <c>--updated</c>.
+    /// </summary>
+    [Fact]
+    public void Apply_TarGzSuccess_SwapsFilesSetsExecuteAndStartsUpdatedWrapper()
+    {
+
+        const string launcher = "tokenhound";
+        const string hostBinary = "TokenHound.App.Linux";
+
+        File.WriteAllText(Path.Combine(_appDirectory, launcher), "old launcher");
+        File.WriteAllText(Path.Combine(_appDirectory, hostBinary), "old binary");
+
+        var archive = CreateTarGz(
+            ("./tokenhound", "new launcher"),
+            ("./TokenHound.App.Linux", "new binary"),
+            ("./appsettings.json", "new settings"),
+            ("./Assets/tokenhound.png", "png")
+        );
+        var journal = new UpdateSwapJournal(_updatesDirectory);
+
+        CreateApplier(journal, started: true).Apply(archive, _appDirectory, launcher);
+
+        Read(launcher).Should().Be("new launcher");
+        Read(launcher + UpdateSwapJournal.OLD_SUFFIX).Should().Be("old launcher");
+        Read(hostBinary).Should().Be("new binary");
+        Read("Assets/tokenhound.png").Should().Be("png");
+        journal.Read()!.Files.Should().HaveCount(4);
+        _started.Single().FileName.Should().Be(Path.Combine(_appDirectory, launcher));
+        _started.Single().ArgumentList.Should().Equal(PortableUpdateApplier.UPDATED_ARGUMENT);
+
+        if (!OperatingSystem.IsWindows())
+        {
+            File.GetUnixFileMode(Path.Combine(_appDirectory, launcher)).Should().HaveFlag(UnixFileMode.UserExecute);
+            File.GetUnixFileMode(Path.Combine(_appDirectory, hostBinary)).Should().HaveFlag(UnixFileMode.UserExecute);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a failed start after extracting a <c>.tar.gz</c> rolls back all swapped files and removes added ones.
+    /// </summary>
+    [Fact]
+    public void Apply_TarGzWhenStartFails_RestoresPreviousVersion()
+    {
+
+        const string launcher = "tokenhound";
+        File.WriteAllText(Path.Combine(_appDirectory, launcher), "old launcher");
+
+        var archive = CreateTarGz(("./tokenhound", "new launcher"), ("./appsettings.json", "new settings"), ("./extra.so", "added"));
+        var journal = new UpdateSwapJournal(_updatesDirectory);
+
+        var act = () => CreateApplier(journal, started: false).Apply(archive, _appDirectory, launcher);
+
+        act.Should().Throw<UpdateApplyException>();
+        Read(launcher).Should().Be("old launcher");
+        Read("appsettings.json").Should().Be("old settings");
+        File.Exists(Path.Combine(_appDirectory, "extra.so")).Should().BeFalse();
+        journal.Read().Should().BeNull();
+    }
+
     private PortableUpdateApplier CreateApplier(UpdateSwapJournal journal, bool started)
         => new(journal, info =>
         {
@@ -144,6 +206,30 @@ public sealed class PortableUpdateApplierTests : IDisposable
         }
 
         return zipPath;
+    }
+
+    private string CreateTarGz(params (string Path, string Content)[] entries)
+    {
+
+        var tarGzPath = Path.Combine(_updatesDirectory, "TokenHound-0.2.1-linux-x64-fxdependent.tar.gz");
+        using var fileStream = File.Create(tarGzPath);
+        using var gzipStream = new GZipStream(fileStream, CompressionMode.Compress);
+        using var writer = new TarWriter(gzipStream, TarEntryFormat.Pax);
+
+        foreach (var (entryPath, content) in entries)
+        {
+            var bytes = Encoding.UTF8.GetBytes(content);
+            using var data = new MemoryStream(bytes);
+            var entry = new PaxTarEntry(TarEntryType.RegularFile, entryPath)
+            {
+                DataStream = data,
+                Mode = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead
+            };
+
+            writer.WriteEntry(entry);
+        }
+
+        return tarGzPath;
     }
 
     private string Read(string relativePath)

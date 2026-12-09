@@ -50,7 +50,12 @@ public sealed class UpdateApplyCoordinator
         if (_steps.Mode == InstallMode.Portable && !_steps.IsWritable())
             return Fail(UpdateApplyStatus.NotWritable, "The application folder is not writable.");
 
-        var asset = UpdateAssetSelector.Select(release, _steps.Mode, _steps.Architecture);
+        var asset = UpdateAssetSelector.Select(
+            release,
+            _steps.Mode,
+            _steps.Platform,
+            _steps.Architecture
+        );
 
         if (asset is null)
             return Fail(UpdateApplyStatus.AssetMissing, $"No {_steps.Mode} asset for {_steps.Architecture} in {release.TagName}.");

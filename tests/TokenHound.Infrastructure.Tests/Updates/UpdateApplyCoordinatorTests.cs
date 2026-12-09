@@ -23,6 +23,7 @@ public sealed class UpdateApplyCoordinatorTests
         [
             Asset("TokenHound-1.3.0-win-x64-fxdependent.zip"),
             Asset("TokenHound-Setup-1.3.0-win-x64.exe"),
+            Asset("TokenHound-1.3.0-linux-x64-fxdependent.tar.gz"),
         ],
     };
 
@@ -117,6 +118,18 @@ public sealed class UpdateApplyCoordinatorTests
         await act.Should().ThrowAsync<OperationCanceledException>();
     }
 
+    /// <summary>Verifies Linux portable mode selects the <c>.tar.gz</c> archive and invokes the portable applier.</summary>
+    [Fact]
+    public async Task ApplyAsync_LinuxPortable_DownloadsTarGzAndSwaps()
+    {
+
+        var result = await CreateSut(InstallMode.Portable, platform: OSPlatform.Linux)
+            .ApplyAsync(RELEASE, null, CancellationToken.None);
+
+        result.Status.Should().Be(UpdateApplyStatus.Applied);
+        _calls.Should().Equal("probe", "download:TokenHound-1.3.0-linux-x64-fxdependent.tar.gz", "swap:zip");
+    }
+
     private static ReleaseAsset Asset(string name)
         => new()
         {
@@ -130,10 +143,12 @@ public sealed class UpdateApplyCoordinatorTests
         bool writable = true,
         Architecture architecture = Architecture.X64,
         Exception? downloadFailure = null,
-        Exception? applyFailure = null)
+        Exception? applyFailure = null,
+        OSPlatform? platform = null)
         => new(new UpdateApplySteps
         {
             Mode = mode,
+            Platform = platform ?? OSPlatform.Windows,
             Architecture = architecture,
             IsWritable = () =>
             {

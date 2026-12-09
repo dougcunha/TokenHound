@@ -40,6 +40,7 @@ internal sealed class LinuxAppHost : IDisposable
     private ProviderStatusDialog? _providerStatusDialog;
     private SettingsDialog? _settingsDialog;
     private AboutDialog? _aboutDialog;
+    private LinuxUpdateCoordinator? _updates;
     private Task? _shutdownTask;
     private bool _started;
 
@@ -101,6 +102,9 @@ internal sealed class LinuxAppHost : IDisposable
 
         _notchViewModel = new NotchViewModel(usageStore, DispatchUiAction);
 
+        _updates = new LinuxUpdateCoordinator(_application, DispatchUiAction, ShutdownAsync);
+        _disposableResources.Add(_updates);
+
         _providerStatusDialog = new ProviderStatusDialog(
             _application,
             usageStore,
@@ -115,6 +119,7 @@ internal sealed class LinuxAppHost : IDisposable
             _placement,
             _displays,
             () => _notchWindow?.CreatePlacementContext() ?? new HudPlacementContext(),
+            _updates.CreateSettingsViewModel,
             DispatchUiAction
         );
         _aboutDialog = new AboutDialog(_application);
@@ -126,7 +131,10 @@ internal sealed class LinuxAppHost : IDisposable
             () => _aboutDialog.Show(),
             () => usageStore.CurrentSnapshots.Values,
             () => _providerStatusDialog.Show()
-        );
+        )
+        {
+            CheckForUpdatesAction = _updates.ShowDialog
+        };
 
         _notchWindow = new LinuxNotchWindow(
             _application,
@@ -158,7 +166,10 @@ internal sealed class LinuxAppHost : IDisposable
             _actionsViewModel,
             _visibility,
             new TrayMenuModel()
-        );
+        )
+        {
+            CheckForUpdatesAction = _updates is null ? null : _updates.ShowDialog
+        };
         var iconPath = Path.Combine(AppContext.BaseDirectory, "Assets", "tokenhound.png");
 
         _trayHost = new TrayIconHost(
@@ -195,6 +206,7 @@ internal sealed class LinuxAppHost : IDisposable
         _asyncResources.Add(mcpHost);
         _startupTasks.Add(Task.Run(() => StartMcpAsync(mcpHost, _lifetimeCts.Token), _lifetimeCts.Token));
         _startupTasks.Add(usageStore.RefreshNowAsync(_lifetimeCts.Token));
+        _updates?.StartScheduler(_lifetimeCts.Token, _startupTasks, _trayHost);
     }
 
     private static async Task StartMcpAsync(McpServerHost host, CancellationToken cancellationToken)
@@ -235,6 +247,7 @@ internal sealed class LinuxAppHost : IDisposable
 
         DispatchUiAction(() =>
         {
+            _updates?.CloseDialog();
             _providerStatusDialog?.Close();
             _settingsDialog?.Close();
             _aboutDialog?.Close();
