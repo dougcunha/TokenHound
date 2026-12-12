@@ -233,9 +233,11 @@ public partial class App : Application
         List<IDisposable> disposableResources)
     {
 
-        var provider = new AntigravityUsageProvider(rateLimitPolicy: rateLimitPolicy);
+        var transcripts = new AntigravityTranscriptReader(watchChanges: true);
+        disposableResources.Add(transcripts);
+        var provider = new AntigravityUsageProvider(rateLimitPolicy: rateLimitPolicy, transcriptReader: transcripts);
         usageStore.RegisterProvider(provider);
-        usageStore.RegisterActivityMonitor(new AntigravityActivityMonitor());
+        usageStore.RegisterActivityMonitor(new AntigravityActivityMonitor(transcriptReader: transcripts));
         disposableResources.Add(provider);
     }
 

@@ -27,7 +27,7 @@ TokenHound is a lightweight, peripheral desktop notch / HUD crafted for Windows 
 - **Zero Fake Data**: Strictly reports honest telemetry. If an API provider only exposes remaining quota without a total limit, TokenHound will never invent percentages or artificial denominators.
 - **HTTP 429 Resilience & Persistence**: Backoff deadlines and rate-limit states are persisted to `%LOCALAPPDATA%\TokenHound\`, guaranteeing that restart cycles will never hammer provider endpoints under active penalty windows.
 - **Self-Updating from GitHub Releases**: Checks the latest stable release periodically (every 24 h by default) and from the tray or HUD menu ("Check for Updates…"), asks before installing, verifies the download (size and SHA-256 when published), and restarts on the new version. See [Updates](#updates).
-- **Ultra-Lean Resource Usage**: Operates continuously at approximately ~30–45 MB RAM in idle desktop state.
+- **Antigravity activity monitoring** reuses daily counts for unchanged transcripts and reads long entries in reusable buffers. On Windows, file notifications let the HUD track activity without scanning the entire conversation history every two seconds.
 
 The capsule uses inverse rounded joins where it meets a screen edge, and clicks outside its visible contour pass through to the application behind it. Additional ring animations remain separate follow-up work. See the [roadmap](docs/ROADMAP.md) for delivered features and planned scope.
 
