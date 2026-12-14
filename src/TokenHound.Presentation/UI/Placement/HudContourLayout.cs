@@ -9,6 +9,7 @@ internal static class HudContourLayout
     private const double CONVEX_RADIUS = 24;
     private const double JOIN_RADIUS = 12;
     private const double CIRCLE_CONTROL = 0.5522847498307936;
+    private const double LAYOUT_TOLERANCE = 0.001;
 
     /// <summary>Required body and arranged host extents, including provider padding but no outer gutter.</summary>
     internal sealed record Request
@@ -137,10 +138,13 @@ internal static class HudContourLayout
         var width = request.Width - inset - (request.Mode is HudDockMode.TopRight ? 0 : half);
         var height = request.Height - (free ? request.StrokeThickness : half);
 
-        if (width < request.BodyWidth || height < request.BodyHeight)
+        // A scaled host can arrange a few ulps short of the measured size: (55.5 * 0.7) / 0.7 < 55.5.
+        if (width < request.BodyWidth - LAYOUT_TOLERANCE || height < request.BodyHeight - LAYOUT_TOLERANCE)
             throw new ArgumentException("The arranged host cannot contain the required provider body.", nameof(request));
 
-        return CompleteShape(request, Point(width, height), Point(inset, free ? half : 0));
+        var size = Point(Math.Max(width, request.BodyWidth), Math.Max(height, request.BodyHeight));
+
+        return CompleteShape(request, size, Point(inset, free ? half : 0));
     }
 
     private static Shape CompleteShape(Request request, HudContourPoint size, HudContourPoint origin)
