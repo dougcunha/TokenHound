@@ -8,7 +8,7 @@ using TokenHound.Core.Models;
 namespace TokenHound.Infrastructure.Providers.Codex;
 
 /// <summary>Adapts Codex app-server and rollout telemetry into usage snapshots.</summary>
-public sealed class CodexUsageProvider : IUsageProvider, IDisposable, IAsyncDisposable
+public sealed class CodexUsageProvider : IUsageProvider, IRequestGatedUsageProvider, IDisposable, IAsyncDisposable
 {
     /// <summary>The unique provider identifier for Codex.</summary>
     public const string PROVIDER_ID = "codex";
@@ -83,7 +83,7 @@ public sealed class CodexUsageProvider : IUsageProvider, IDisposable, IAsyncDisp
         return new Snapshot
         {
             ProviderId = PROVIDER_ID,
-            Status = activeBlock is null ? ProviderStatus.Ok : ProviderStatus.RateLimited,
+            Status = ProviderStatus.Ok,
             Fidelity = fidelity,
             FetchedAtUtc = DateTimeOffset.UtcNow,
             LimitWindows = windows,

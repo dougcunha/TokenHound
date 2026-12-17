@@ -94,7 +94,7 @@ One process launches lazily with argument `app-server` and is reused across seri
 - `resetsAt`: Absolute Unix epoch timestamp in **seconds**.
 - `windowDurationMins: 300` $\rightarrow$ 5-hour window.
 - `windowDurationMins: 10080` $\rightarrow$ Weekly window (7 days).
-- `rateLimitReachedType`: If non-null (e.g. `"rate_limit_reached"`, `"workspace_owner_credits_depleted"`), flags an active rate limit. Produces a `UsageBlock` warning that the assistant is blocked even if quota percentage remains.
+- `rateLimitReachedType`: If non-null (e.g. `"rate_limit_reached"`, `"workspace_owner_credits_depleted"`), flags an active rate limit by attaching a blocking `UsageBlock` to an `Ok` telemetry snapshot (rather than triggering an outer polling backoff), so local polling continues to detect quota resets or account changes.
 - **Timeout Watchdog**: Bound each request to 10 seconds after acquiring the session gate. Timeout, broken transport, invalid quota payload, or process exit retires the session; caller cancellation propagates. Successful reads retain the process, including RPC responses without available quota, which preserve local-log fallback.
 - **Recovery**: Failed sessions and starts defer the next launch by 5 seconds, doubling after consecutive failures up to 60 seconds. Successful requests reset the failure count. Polls during backoff use local-log fallback without launching another process.
 - **Process ownership**: Windows creates the server in a non-inheritable Job Object with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, using a process creation job attribute to contain descendants from birth. Only redirected stdio handles are inherited, and no console window is created. Stderr is drained continuously without storing or logging its contents.

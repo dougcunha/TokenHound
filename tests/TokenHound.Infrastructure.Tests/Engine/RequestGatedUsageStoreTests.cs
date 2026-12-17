@@ -108,6 +108,43 @@ public sealed class RequestGatedUsageStoreTests
         current.CopilotBilling.Reason.Should().Be(CopilotBillingReason.NetworkFailure);
     }
 
+    /// <summary>
+    /// Verifies that an Ok snapshot with an ActiveBlock from a regular provider neither persists nor blocks polling.
+    /// </summary>
+    [Fact]
+    public async Task RefreshNowAsync_WhenNonRequestGatedProviderReturnsOkWithActiveBlock_DoesNotPersistOrBlockPolling()
+    {
+        var directory = Path.Combine(
+            Path.GetTempPath(),
+            "TokenHound",
+            $"request-gated-tests-{Guid.NewGuid():N}"
+        );
+        Directory.CreateDirectory(directory);
+
+        try
+        {
+            var archive = new UsageArchive(directory);
+            using var store = new UsageStore(archive: archive);
+            var future = DateTimeOffset.UtcNow.AddHours(4);
+            var provider = Substitute.For<IUsageProvider>();
+            provider.ProviderId.Returns("quota-provider");
+            var snapshot = CreateSnapshot("quota-provider", ProviderStatus.Ok, future);
+            provider.GetSnapshotAsync(Arg.Any<CancellationToken>()).Returns(ValueTask.FromResult(snapshot));
+
+            store.RegisterProvider(provider);
+
+            await store.RefreshNowAsync(TestContext.Current.CancellationToken);
+            await store.RefreshNowAsync(TestContext.Current.CancellationToken);
+
+            await provider.Received(2).GetSnapshotAsync(Arg.Any<CancellationToken>());
+            archive.Load().BackoffDeadlines.Should().NotContainKey("quota-provider");
+        }
+        finally
+        {
+            Directory.Delete(directory, true);
+        }
+    }
+
     private static Snapshot CreateSnapshot(
         string providerId,
         ProviderStatus status,

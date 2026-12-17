@@ -99,9 +99,11 @@ public sealed partial class UsageStore
         }
 
         if (_snapshots.TryGetValue(providerId, out var currentSnapshot)
-            && !RateLimitPolicy.CanDispatch(nowUtc, currentSnapshot.ActiveBlock?.ResetTimeUtc))
+            && currentSnapshot.Status != ProviderStatus.Ok
+            && currentSnapshot.ActiveBlock?.IsBlocked == true
+            && !RateLimitPolicy.CanDispatch(nowUtc, currentSnapshot.ActiveBlock.ResetTimeUtc))
         {
-            RateLimitGate.IsBlocked(providerId, currentSnapshot.ActiveBlock?.ResetTimeUtc);
+            RateLimitGate.IsBlocked(providerId, currentSnapshot.ActiveBlock.ResetTimeUtc);
             return true;
         }
 
@@ -169,7 +171,9 @@ public sealed partial class UsageStore
 
         var block = snapshot.ActiveBlock;
 
-        if (block?.IsBlocked != true || block.ResetTimeUtc is not { } deadlineUtc)
+        if (snapshot.Status != ProviderStatus.RateLimited
+            || block?.IsBlocked != true
+            || block.ResetTimeUtc is not { } deadlineUtc)
             return;
 
         if (!RateLimitPolicy.CanDispatch(_timeProvider.GetUtcNow(), deadlineUtc))

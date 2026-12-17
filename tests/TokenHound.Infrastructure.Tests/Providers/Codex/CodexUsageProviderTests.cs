@@ -95,16 +95,16 @@ public sealed class CodexUsageProviderTests
         }
     }
 
-    /// <summary>Verifies rate-limit metadata creates an active block and RateLimited status.</summary>
+    /// <summary>Verifies rate-limit metadata attaches an active block to an Ok snapshot.</summary>
     [Fact]
-    public async Task GetSnapshotAsync_WhenRateLimitReached_ReturnsRateLimitedWithBlock()
+    public async Task GetSnapshotAsync_WhenRateLimitReached_ReturnsOkTelemetryWithActiveBlock()
     {
 
         var provider = new CodexUsageProvider(appServerClient: CreateAppServerClient(RATE_LIMITED_RESPONSE));
 
         var snapshot = await provider.GetSnapshotAsync(TestContext.Current.CancellationToken);
 
-        snapshot.Status.Should().Be(ProviderStatus.RateLimited);
+        snapshot.Status.Should().Be(ProviderStatus.Ok);
         snapshot.ActiveBlock.Should().NotBeNull();
         snapshot.ActiveBlock!.Reason.Should().Be("rate_limit_reached");
         snapshot.ActiveBlock.IsBlocked.Should().BeTrue();
