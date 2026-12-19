@@ -67,6 +67,9 @@ public sealed class HudFeedProjectionTests
         provider.Rows.Select(static r => r.Key).Should().Equal(ring.Rows.Select(static r => r.Key));
         provider.Rows.Select(static r => r.PrimaryText).Should().Equal(ring.Rows.Select(static r => r.PrimaryQuantityText));
         provider.Rows[0].ResetTimeUtc.Should().Be(ring.Rows[0].ResetTimeUtc);
+        provider.SessionRowKey.Should().Be(provider.Rows[0].Key);
+        provider.Rows[0].PeriodSeconds.Should().Be(18000);
+        provider.Rows[1].PeriodSeconds.Should().Be(604800);
     }
 
     /// <summary>Verifies that the status is camelCase and that the HUD status message is kept.</summary>
@@ -99,6 +102,26 @@ public sealed class HudFeedProjectionTests
         provider.Rows[0].PrimaryText.Should().Be("~120 requests");
     }
 
+    /// <summary>Checks that the sidebar follows the session even when both percentages match.</summary>
+    [Fact]
+    public void Create_WhenWeeklyComesFirst_LinksTheSessionRow()
+    {
+
+        var snapshot = CreateSnapshot("claude", 0.25, 0.25);
+        var ring = new ProviderRingViewModel("claude");
+        ring.UpdateFromSnapshot(snapshot with { LimitWindows = [.. snapshot.LimitWindows.Reverse()] });
+        var document = HudFeedProjection.Create(
+            [ring],
+            FIXED_NOW,
+            "1",
+            TimeSpan.FromSeconds(30)
+        );
+
+        var provider = document.Providers.Single();
+        provider.SessionRowKey.Should().Be(provider.Rows[1].Key);
+        provider.Rows[1].PeriodSeconds.Should().Be(18000);
+    }
+
     private static ProviderRingViewModel CreateRing(string providerId, params double[] fractions)
     {
 
@@ -120,6 +143,7 @@ public sealed class HudFeedProjectionTests
                 .. fractions.Select(static (f, i) => new LimitWindow
                 {
                     Name = i == 0 ? "five_hour" : "seven_day",
+                    Period = i == 0 ? TimeSpan.FromHours(5) : TimeSpan.FromDays(7),
                     UsedFraction = f,
                     ResetTimeUtc = FIXED_NOW.AddHours(i + 1)
                 })

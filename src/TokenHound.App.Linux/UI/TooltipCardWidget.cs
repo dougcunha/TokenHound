@@ -95,7 +95,7 @@ internal static class TooltipCardWidget
         }
 
         if (row.HasProgress)
-            box.Append(BuildProgressBar(row.ClampedFraction));
+            box.Append(BuildProgressBar(row));
 
         box.Append(BuildQuantityRow(row));
 
@@ -122,16 +122,45 @@ internal static class TooltipCardWidget
         return box;
     }
 
-    private static Gtk.ProgressBar BuildProgressBar(double fraction)
+    private static Gtk.Widget BuildProgressBar(ProviderUsageRow row)
     {
 
-        var clamped = Math.Clamp(fraction, 0.0, 1.0);
+        var clamped = row.ClampedFraction;
         var bar = Gtk.ProgressBar.New();
         bar.SetFraction(clamped);
         bar.AddCssClass("th-bar");
         bar.AddCssClass(clamped >= 0.90 ? "level-critical" : clamped >= 0.70 ? "level-warning" : "level-normal");
 
-        return bar;
+        if (row.ElapsedFraction is not { } elapsed)
+            return bar;
+
+        var overlay = Gtk.Overlay.New();
+        overlay.SetChild(bar);
+        overlay.AddOverlay(BuildPaceMarker(elapsed));
+
+        return overlay;
+    }
+
+    private static Gtk.DrawingArea BuildPaceMarker(double elapsed)
+    {
+
+        var marker = Gtk.DrawingArea.New();
+        marker.SetCanTarget(false);
+        marker.SetDrawFunc((_, context, width, height) =>
+        {
+
+            var left = Math.Clamp(Math.Round(elapsed * width) - 1, 0, Math.Max(0, width - 2));
+            context.SetSourceRgb(1, 1, 1);
+            context.Rectangle(
+                left,
+                0,
+                2,
+                height
+            );
+            context.Fill();
+        });
+
+        return marker;
     }
 
     private static Gtk.Box BuildQuantityRow(ProviderUsageRow row)

@@ -43,6 +43,9 @@ public sealed record ProviderStatusColumn
     /// <summary>Gets the reset instant of the window, or null when no reset is pending.</summary>
     public DateTimeOffset? ResetTimeUtc { get; init; }
 
+    /// <summary>Gets the elapsed share of the active quota window at refresh time.</summary>
+    public double? ElapsedFraction { get; init; }
+
     /// <summary>Gets a value indicating whether the window is exhausted (100% used or more).</summary>
     public bool IsExhausted { get; init; }
 }

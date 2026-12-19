@@ -60,9 +60,38 @@ public static partial class ProviderUsageRowFactory
                 SecondaryQuantityText = ResolveQuotaSecondaryText(snapshot, window),
                 ScopeText = IsClaudeProvider(snapshot.ProviderId) ? null : window.GroupName,
                 ResetText = FormatResetCountdown(resetTime, nowUtc),
+                Period = window.ResetTimeUtc.HasValue && window.Period > TimeSpan.Zero ? window.Period : null,
+                ElapsedFraction = GetElapsedFraction(window, nowUtc),
                 ResetTimeUtc = resetTime
             });
         }
+    }
+
+    internal static string? FindSessionRowKey(
+        IReadOnlyList<LimitWindow> windows,
+        IReadOnlyList<ProviderUsageRow> rows,
+        LimitWindow? session)
+    {
+
+        for (var index = 0; index < windows.Count; index++)
+        {
+
+            if (ReferenceEquals(windows[index], session))
+                return rows[index].Key;
+        }
+
+        return null;
+    }
+
+    private static double? GetElapsedFraction(LimitWindow window, DateTimeOffset nowUtc)
+    {
+
+        if (window.UsedFraction is null || window.Period is not { } period || window.ResetTimeUtc is not { } reset)
+            return null;
+
+        var remaining = reset - nowUtc;
+
+        return remaining > TimeSpan.Zero && remaining <= period ? 1 - remaining / period : null;
     }
 
     private static string ResolveQuotaPrimaryText(Snapshot snapshot, LimitWindow window)

@@ -92,6 +92,7 @@ internal static class ProviderStatusProjection
             Level = ProviderStatusFormatter.ResolveLevel(row.UsedFraction),
             ResetText = formatter.FormatResetLine(row.ResetTimeUtc),
             ResetTimeUtc = row.ResetTimeUtc,
+            ElapsedFraction = row.ElapsedFraction,
             IsExhausted = row.UsedFraction >= EXHAUSTED_FRACTION
         };
 }

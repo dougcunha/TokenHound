@@ -100,6 +100,7 @@ TokenHound writes every field. A field without a value is `null`; TokenHound doe
 | `statusMessage` | The guidance text that the HUD shows for the status, or `null`. |
 | `isBusy` | `true` when an agent session of the provider works now. The ring animates in this state. |
 | `activeSessionText` | Session text, such as `PID 18244 • Active`, or `null` when no session exists. |
+| `sessionRowKey` | Key of the row used for the session ring, or `null`. |
 | `sessionUsedFraction` | The value of the ring (the session window), from 0 to 1, or `null`. |
 | `sessionResetText` | The text under the session value. For a provider with only a request count, this is a count, such as `~120 requests`. |
 | `weeklyUsedFraction` | The value of the weekly window, or `null`. |
@@ -117,6 +118,7 @@ TokenHound writes every field. A field without a value is `null`; TokenHound doe
 | `secondaryText` | Extra quantity text, such as `1,200 of 1,500 remaining`, or `null`. |
 | `scopeText` | The account, organization, or model group, or `null`. |
 | `resetText` | The countdown text at write time, or `null`. |
+| `periodSeconds` | Window length in seconds, or `null`. For an active window, elapsed share is `1 - (resetTimeUtc - now) / duration`. |
 | `resetTimeUtc` | The reset time. Use it to count down between writes. |
 | `provenanceText` | Source and freshness text, or `null`. |
 | `errorText` | Error or unavailable text for the row, or `null`. |

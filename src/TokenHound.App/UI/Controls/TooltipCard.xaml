@@ -22,6 +22,7 @@
                         HorizontalAlignment="Left"
                         CornerRadius="3"
                         Background="{TemplateBinding Foreground}" />
+                <local:QuotaPaceMarker Fraction="{Binding ElapsedFraction}" IsHitTestVisible="False" />
             </Grid>
         </ControlTemplate>
     </UserControl.Resources>

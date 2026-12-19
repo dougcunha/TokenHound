@@ -59,6 +59,7 @@ public sealed class ProviderUsageRowFactoryTests
         sessionRow.Key.Should().Be("quota:0");
         sessionRow.Label.Should().Be("Current session");
         sessionRow.UsedFraction.Should().Be(0.42);
+        sessionRow.ElapsedFraction.Should().BeApproximately(0.55, 1e-9);
         sessionRow.ClampedFraction.Should().Be(0.42);
         sessionRow.HasProgress.Should().BeTrue();
         sessionRow.PrimaryQuantityText.Should().Be("42% Used");
@@ -69,6 +70,7 @@ public sealed class ProviderUsageRowFactoryTests
         weeklyRow.Key.Should().Be("quota:1");
         weeklyRow.Label.Should().Be("Current week (all models)");
         weeklyRow.UsedFraction.Should().Be(0.15);
+        weeklyRow.ElapsedFraction.Should().BeApproximately(92.0 / 168, 1e-9);
         weeklyRow.PrimaryQuantityText.Should().Be("15% Used");
         weeklyRow.SecondaryQuantityText.Should().Be("850 of 1,000 remaining");
         weeklyRow.ResetText.Should().Be("Resets in 3d 4h");
@@ -256,6 +258,42 @@ public sealed class ProviderUsageRowFactoryTests
         rows[0].ResetTimeUtc.Should().Be(blockReset);
         rows[0].ResetText.Should().Be("Resets in 40m");
         rows[1].ResetTimeUtc.Should().Be(weeklyReset);
+    }
+
+    /// <summary>Checks the marker independently of consumption, including inactive windows.</summary>
+    [Theory]
+    [InlineData(300, 29, 0.9033333333)]
+    [InlineData(300, 300, 0.0)]
+    [InlineData(300, 301, null)]
+    [InlineData(300, 0, null)]
+    [InlineData(300, -1, null)]
+    [InlineData(0, 10, null)]
+    [InlineData(null, 10, null)]
+    [InlineData(300, null, null)]
+    public void CreateRows_UsesOnlyActiveTimedWindows(int? minutes, int? remaining, double? expected)
+    {
+
+        var window = new LimitWindow
+        {
+            Name = "session",
+            UsedFraction = 0,
+            Period = minutes is int duration ? TimeSpan.FromMinutes(duration) : null,
+            ResetTimeUtc = remaining is int left ? FIXED_NOW.AddMinutes(left) : null
+        };
+        var snapshot = new Snapshot
+        {
+            ProviderId = "codex",
+            Status = ProviderStatus.Ok,
+            Fidelity = Fidelity.Official,
+            FetchedAtUtc = FIXED_NOW,
+            LimitWindows = [window]
+        };
+        var row = ProviderUsageRowFactory.CreateRows(snapshot, new FixedTimeProvider(FIXED_NOW))[0];
+
+        if (expected is double fraction)
+            row.ElapsedFraction.Should().BeApproximately(fraction, 1e-9);
+        else
+            row.ElapsedFraction.Should().BeNull();
     }
 
     private sealed class FixedTimeProvider : TimeProvider

@@ -171,6 +171,8 @@ public sealed partial class ProviderRingViewModel : INotifyPropertyChanged
             => SetProperty(ref _rows, value);
     }
 
+    internal string? SessionRowKey { get; private set; }
+
     /// <summary>Updates all observable properties from a domain telemetry snapshot.</summary>
     /// <param name="snapshot">The snapshot containing updated metrics and health status.</param>
     public void UpdateFromSnapshot(Snapshot snapshot)
@@ -205,7 +207,9 @@ public sealed partial class ProviderRingViewModel : INotifyPropertyChanged
             SessionResetText = $"~{count} requests";
         }
 
-        Rows = ProviderUsageRowFactory.CreateRows(snapshot, provider);
+        var rows = ProviderUsageRowFactory.CreateRows(snapshot, provider);
+        SessionRowKey = ProviderUsageRowFactory.FindSessionRowKey(snapshot.LimitWindows, rows, sessionWindow);
+        Rows = rows;
     }
 
     /// <summary>Updates the session activity state and active session description text.</summary>

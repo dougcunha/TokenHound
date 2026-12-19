@@ -10,6 +10,10 @@ public sealed record HudFeedProvider
     [JsonPropertyName("providerId")]
     public required string ProviderId { get; init; }
 
+    /// <summary>Gets the row that supplies the session ring.</summary>
+    [JsonPropertyName("sessionRowKey")]
+    public string? SessionRowKey { get; init; }
+
     /// <summary>Gets the display name the HUD shows.</summary>
     [JsonPropertyName("displayName")]
     public required string DisplayName { get; init; }

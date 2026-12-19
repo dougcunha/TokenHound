@@ -49,6 +49,7 @@ internal static class HudFeedProjection
             IsBusy = ring.IsBusy,
             ActiveSessionText = ring.ActiveSessionText,
             SessionUsedFraction = ring.SessionUsedFraction,
+            SessionRowKey = ring.SessionRowKey,
             SessionResetText = ring.SessionResetText,
             WeeklyUsedFraction = ring.WeeklyUsedFraction,
             WeeklyResetText = ring.WeeklyResetText,
@@ -66,6 +67,7 @@ internal static class HudFeedProjection
             ScopeText = row.ScopeText,
             ResetText = row.ResetText,
             ResetTimeUtc = row.ResetTimeUtc,
+            PeriodSeconds = row.Period?.TotalSeconds,
             ProvenanceText = row.ProvenanceText,
             ErrorText = row.ErrorText
         };

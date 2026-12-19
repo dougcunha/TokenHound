@@ -38,6 +38,10 @@ public sealed record HudFeedRow
     [JsonPropertyName("resetTimeUtc")]
     public DateTimeOffset? ResetTimeUtc { get; init; }
 
+    /// <summary>Gets the window duration in seconds when a quota reset is known.</summary>
+    [JsonPropertyName("periodSeconds")]
+    public double? PeriodSeconds { get; init; }
+
     /// <summary>Gets the source and freshness text, or null when not shown.</summary>
     [JsonPropertyName("provenanceText")]
     public string? ProvenanceText { get; init; }

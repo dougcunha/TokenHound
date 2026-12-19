@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:TokenHound.App.UI.Controls"
         xmlns:converters="clr-namespace:TokenHound.App.UI.Converters"
         xmlns:viewModels="clr-namespace:TokenHound.App.ViewModels;assembly=TokenHound.Presentation"
         mc:Ignorable="d"
@@ -54,6 +55,7 @@
                                     CornerRadius="2"
                                     HorizontalAlignment="Left"
                                     Background="{TemplateBinding Foreground}" />
+                            <local:QuotaPaceMarker Fraction="{Binding ElapsedFraction}" IsHitTestVisible="False" />
                         </Grid>
                     </ControlTemplate>
                 </Setter.Value>

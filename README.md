@@ -215,6 +215,8 @@ dotnet run --project tests/TokenHound.Infrastructure.Tests/TokenHound.Infrastruc
 
 ## MCP Server
 
+A thin tick on each timed quota bar marks the share of the window that has elapsed. If the fill extends past the tick, usage is ahead of an even pace. The tick appears only when TokenHound supplies both the duration and the reset time.
+
 While TokenHound is running, it exposes the provider metrics behind the HUD to MCP clients through a local server. Two read-only tools are available: `list_provider_metrics` (every enabled provider) and `get_provider_metrics` (one provider by ID). Calls read TokenHound's current state; they never trigger a provider refresh or touch rate-limit deadlines.
 
 | Transport | URL |
