@@ -118,6 +118,31 @@ public sealed class HudFeedPublisherTests
         await act.Should().NotThrowAsync();
     }
 
+    /// <summary>Verifies that a dispatcher that only queues the action, such as the GTK idle queue, still gets a write.</summary>
+    [Fact]
+    public async Task PublishNowAsync_WhenDispatcherQueuesAction_WritesAfterActionRuns()
+    {
+
+        var sink = new RecordingSink();
+        var queue = new ConcurrentQueue<Action>();
+        await using var publisher = new HudFeedPublisher(
+            [new("codex")],
+            sink.WriteAsync,
+            queue.Enqueue,
+            "1",
+            new ManualTimeProvider(FIXED_NOW)
+        );
+
+        var publish = publisher.PublishNowAsync();
+        sink.Documents.Should().BeEmpty();
+        queue.TryDequeue(out var action).Should().BeTrue();
+        action!();
+        await publish.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+
+        sink.Documents.Should().ContainSingle();
+        sink.Documents.Single().Providers.Select(static p => p.ProviderId).Should().Equal("codex");
+    }
+
     private static HudFeedPublisher CreatePublisher(
         ObservableCollection<ProviderRingViewModel> rings,
         RecordingSink sink,

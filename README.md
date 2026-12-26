@@ -288,7 +288,7 @@ For response fields, lookup states, null semantics, and the privacy boundary, se
 
 ## HUD Feed
 
-While TokenHound is running, it also writes the HUD content to `%LOCALAPPDATA%\TokenHound\hud.json`: the rings in HUD order, their hover card rows, and the busy state of each agent. Other local apps, such as a Herdr mod, read this file to show the same data. TokenHound replaces the file after each HUD change, every 30 seconds, and one last time at exit. See [docs/HUD-FEED.md](docs/HUD-FEED.md) for the contract.
+While TokenHound is running, it also writes the HUD content to `%LOCALAPPDATA%\TokenHound\hud.json` on Windows and `~/.local/share/TokenHound/hud.json` on Linux: the rings in HUD order, their hover card rows, and the busy state of each agent. Other local apps, such as a Herdr mod, read this file to show the same data. TokenHound replaces the file after each HUD change, every 30 seconds, and one last time at exit. See [docs/HUD-FEED.md](docs/HUD-FEED.md) for the contract.
 
 ---
 

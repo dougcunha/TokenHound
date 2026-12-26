@@ -8,10 +8,11 @@ The feed is the second integration path. The [MCP server](MCP.md) gives raw prov
 
 | Item | Value |
 | --- | --- |
-| Path | `%LOCALAPPDATA%\TokenHound\hud.json` |
+| Path (Windows) | `%LOCALAPPDATA%\TokenHound\hud.json` |
+| Path (Linux) | `$XDG_DATA_HOME/TokenHound/hud.json`, by default `~/.local/share/TokenHound/hud.json` |
 | Encoding | UTF-8 JSON, indented |
 | Write method | Atomic replace: the writer writes a temporary file and then replaces `hud.json`. A reader never sees a partial file. |
-| Writer | `HudFeedPublisher` (`src/TokenHound.App/HudFeed/`) through `HudFeedWriter` (`src/TokenHound.Infrastructure/HudFeed/`) |
+| Writer | `HudFeedPublisher` (`src/TokenHound.Presentation/HudFeed/`) through `HudFeedWriter` (`src/TokenHound.Infrastructure/HudFeed/`) |
 
 ## When TokenHound writes the file
 
@@ -140,9 +141,9 @@ TokenHound writes every field. A field without a value is `null`; TokenHound doe
 
 ## Privacy
 
-The file contains usage data and operational texts only. It never contains access tokens, cookies, credential paths, or session content. Unlike the MCP responses, the file contains the texts of the HUD as they are. Thus `scopeText` can contain the organization or account name that the HUD shows, for example the owner of a Copilot billing plan. The file is in the local data folder of your Windows account. Other processes that run under your account can read it.
+The file contains usage data and operational texts only. It never contains access tokens, cookies, credential paths, or session content. Unlike the MCP responses, the file contains the texts of the HUD as they are. Thus `scopeText` can contain the organization or account name that the HUD shows, for example the owner of a Copilot billing plan. The file is in the local data folder of your user account. Other processes that run under your account can read it.
 
 ## Known limits
 
-- The feed exists only on Windows, because TokenHound runs only on Windows. A reader on another machine (for example, a Herdr space on a remote host) cannot read it.
+- The feed exists only on Windows and Linux, the platforms that TokenHound runs on. A reader on another machine (for example, a Herdr space on a remote host) cannot read it.
 - There is no setting to turn off the feed. Add one if a person asks for it.

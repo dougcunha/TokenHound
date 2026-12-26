@@ -43,7 +43,7 @@ public sealed class HudFeedPublisher : IAsyncDisposable
     /// <summary>Creates a stopped publisher over the HUD rings.</summary>
     /// <param name="rings">The HUD rings, changed only on the UI thread.</param>
     /// <param name="sink">The write target, such as <see cref="HudFeedWriter.WriteAsync"/>.</param>
-    /// <param name="uiDispatcher">Runs an action on the UI thread and returns after it completes.</param>
+    /// <param name="uiDispatcher">Runs an action on the UI thread. It can return before the action runs, as the GTK idle queue does.</param>
     /// <param name="appVersion">The TokenHound version written in the document.</param>
     /// <param name="timeProvider">The clock and timer source, or null for the system clock.</param>
     /// <param name="coalesceDelay">The burst merge delay, or null for the default.</param>
@@ -93,7 +93,7 @@ public sealed class HudFeedPublisher : IAsyncDisposable
         if (_disposed)
             return;
 
-        var document = BuildDocument();
+        var document = await BuildDocumentAsync().ConfigureAwait(false);
 
         if (document is null)
             return;
@@ -177,20 +177,30 @@ public sealed class HudFeedPublisher : IAsyncDisposable
         }
     }
 
-    private HudFeedDocument? BuildDocument()
+    private Task<HudFeedDocument?> BuildDocumentAsync()
     {
 
-        HudFeedDocument? document = null;
-        var now = _timeProvider.GetUtcNow();
+        // The file I/O must not continue on the UI thread that completes this source.
+        var completion = new TaskCompletionSource<HudFeedDocument?>(TaskCreationOptions.RunContinuationsAsynchronously);
 
         _uiDispatcher(() =>
         {
 
-            if (!_disposed)
-                document = HudFeedProjection.Create(_rings, now, _appVersion, _heartbeat);
+            try
+            {
+
+                completion.TrySetResult(_disposed
+                    ? null
+                    : HudFeedProjection.Create(_rings, _timeProvider.GetUtcNow(), _appVersion, _heartbeat));
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+
+                completion.TrySetException(ex);
+            }
         });
 
-        return document;
+        return completion.Task;
     }
 
     private async Task WriteAsync(HudFeedDocument document)
