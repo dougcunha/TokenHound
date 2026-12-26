@@ -1,3 +1,4 @@
+using TokenHound.App.Presentation;
 using TokenHound.App.ViewModels;
 using TokenHound.Core.Models;
 
@@ -13,7 +14,7 @@ internal static class TooltipCardWidget
 
         var card = Gtk.Box.New(Gtk.Orientation.Vertical, 8);
         card.AddCssClass("th-tooltip-card");
-        card.SetSizeRequest(270, -1);
+        card.SetSizeRequest((int)Math.Round(270 * HudScale.Current.Factor), -1);
 
         card.Append(BuildHeader(viewModel));
 

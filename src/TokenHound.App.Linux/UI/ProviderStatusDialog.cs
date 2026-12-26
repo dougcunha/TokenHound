@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using TokenHound.App.Presentation;
 using TokenHound.App.ViewModels;
 using TokenHound.Infrastructure.Engine;
 
@@ -46,7 +47,9 @@ internal sealed class ProviderStatusDialog
         _window = Gtk.Window.New();
         _window.SetApplication(_application);
         _window.Title = "Provider Status";
-        _window.SetDefaultSize(840, 560);
+        _window.AddCssClass("hud-status");
+        var scale = HudScale.Current.Factor;
+        _window.SetDefaultSize((int)Math.Round(840 * scale), (int)Math.Round(560 * scale));
         _window.AddCssClass("th-dialog");
 
         var root = Gtk.Box.New(Gtk.Orientation.Vertical, 12);
@@ -166,7 +169,7 @@ internal sealed class ProviderStatusDialog
         row.SetMarginBottom(4);
 
         var left = Gtk.Box.New(Gtk.Orientation.Vertical, 4);
-        left.SetSizeRequest(180, -1);
+        left.SetSizeRequest((int)Math.Round(180 * HudScale.Current.Factor), -1);
         left.SetValign(Gtk.Align.Start);
 
         var name = Gtk.Label.New(account.DisplayName);

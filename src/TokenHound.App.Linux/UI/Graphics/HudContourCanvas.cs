@@ -85,9 +85,18 @@ internal sealed class HudContourCanvas
         context.Scale(_scale, _scale);
 
         TraceClosedContour(context, _frame);
-        context.SetSourceRgba(0.094, 0.094, 0.106, 0.94);
+        // Replace the shadow inside the contour so it does not darken the translucent fill.
+        context.Operator = Cairo.Operator.Source;
+        var backdrop = HudBackdropPreference.Current;
+        context.SetSourceRgba(
+            0.094,
+            0.094,
+            0.106,
+            backdrop.IsEnabled ? HudBackdropPreference.TintAlpha(backdrop.Transparency) / 255.0 : 1.0
+        );
         context.Fill();
 
+        context.Operator = Cairo.Operator.Over;
         TraceStrokedEdges(context, _frame);
         context.SetSourceRgb(0.247, 0.247, 0.275);
         context.LineWidth = _frame.StrokeThickness;

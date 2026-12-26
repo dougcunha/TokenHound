@@ -51,7 +51,7 @@ internal sealed class ProviderRingWidget : IDisposable
         if (_disposed)
             return;
 
-        var pixelSize = Math.Max(28, (int)Math.Round(BASE_SIZE * HudScale.Current.Factor));
+        var pixelSize = (int)Math.Round(BASE_SIZE * HudScale.Current.Factor);
         Area.SetSizeRequest(pixelSize, pixelSize);
         Area.QueueDraw();
     }

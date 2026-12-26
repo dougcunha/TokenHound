@@ -25,46 +25,76 @@ internal static class NotchContextMenu
         var menuBox = Gtk.Box.New(Gtk.Orientation.Vertical, 2);
         menuBox.AddCssClass("hud-menu-box");
 
-        AddButton(menuBox, popover, "Refresh Now", () => _ = actions.RefreshAsync());
-        AddButton(menuBox, popover, "Provider Status…", actions.ShowProviderStatus);
-        menuBox.Append(Gtk.Separator.New(Gtk.Orientation.Horizontal));
-        AddButton(menuBox, popover, FormatCheck(currentMode == HudDockMode.TopLeft, "Top Left"), () => selectMode(HudDockMode.TopLeft));
-        AddButton(menuBox, popover, FormatCheck(currentMode == HudDockMode.TopCenter, "Top Center"), () => selectMode(HudDockMode.TopCenter));
-        AddButton(menuBox, popover, FormatCheck(currentMode == HudDockMode.TopRight, "Top Right"), () => selectMode(HudDockMode.TopRight));
-        AddButton(menuBox, popover, FormatCheck(currentMode == HudDockMode.LeftEdge, "Left Edge"), () => selectMode(HudDockMode.LeftEdge));
-        AddButton(menuBox, popover, FormatCheck(currentMode == HudDockMode.RightEdge, "Right Edge"), () => selectMode(HudDockMode.RightEdge));
-        AddButton(menuBox, popover, FormatCheck(currentMode == HudDockMode.Free, "Free"), () => selectMode(HudDockMode.Free));
-        AddButton(menuBox, popover, FormatCheck(overlapTopBar, "Overlap Top Bar"), toggleOverlap);
-        menuBox.Append(Gtk.Separator.New(Gtk.Orientation.Horizontal));
-        AddButton(menuBox, popover, "Settings…", actions.ShowSettings);
-        AddButton(menuBox, popover, "Check for Updates…", actions.CheckForUpdates);
-        AddButton(menuBox, popover, "About…", actions.ShowAbout);
-        AddButton(menuBox, popover, "Hide Notch", hideNotch);
-        AddButton(menuBox, popover, "Exit", () => _ = actions.ShutdownAsync());
+        popover.OnClosed += (_, _) => popover.Unparent();
+        void Add(string label, Action action)
+            => AddButton(menuBox, label, CloseThen(popover, action));
 
+        Add("Refresh", () => _ = actions.RefreshAsync());
+        Add("Provider Status", actions.ShowProviderStatus);
+        var positions = PositionMenu(popover, currentMode, selectMode);
+        positions.Append(Gtk.Separator.New(Gtk.Orientation.Horizontal));
+        AddButton(positions, FormatCheck(overlapTopBar, "Overlap Top Bar"), CloseThen(popover, toggleOverlap));
+        menuBox.Append(PositionButton(positions));
+        Add("Settings", actions.ShowSettings);
+        Add("Check for Updates…", actions.CheckForUpdates);
+        Add("About", actions.ShowAbout);
+        menuBox.Append(Gtk.Separator.New(Gtk.Orientation.Horizontal));
+        Add("Hide", hideNotch);
+        Add("Exit", () => _ = actions.ShutdownAsync());
         popover.SetChild(menuBox);
 
         return popover;
     }
 
+    private static Gtk.MenuButton PositionButton(Gtk.Box positions)
+    {
+
+        var submenu = Gtk.Popover.New();
+        submenu.SetChild(positions);
+        var button = Gtk.MenuButton.New();
+        button.SetLabel("Position");
+        button.SetDirection(Gtk.ArrowType.Right);
+        button.SetPopover(submenu);
+
+        return button;
+    }
+
+    private static Gtk.Box PositionMenu(Gtk.Popover popup, HudDockMode current, Action<HudDockMode> select)
+    {
+
+        var positions = Gtk.Box.New(Gtk.Orientation.Vertical, 2);
+        positions.AddCssClass("hud-menu-box");
+
+        void Add(HudDockMode mode, string label)
+            => AddButton(positions, FormatCheck(current == mode, label), CloseThen(popup, () => select(mode)));
+
+        Add(HudDockMode.TopLeft, "Top left");
+        Add(HudDockMode.TopCenter, "Top center");
+        Add(HudDockMode.TopRight, "Top right");
+        Add(HudDockMode.LeftEdge, "Left edge");
+        Add(HudDockMode.RightEdge, "Right edge");
+        Add(HudDockMode.Free, "Free");
+
+        return positions;
+    }
+
+    private static Action CloseThen(Gtk.Popover popup, Action action)
+        => () =>
+        {
+
+            popup.Popdown();
+            action();
+        };
+
     private static string FormatCheck(bool active, string label)
         => active ? $"✓  {label}" : $"     {label}";
 
-    private static void AddButton(
-        Gtk.Box container,
-        Gtk.Popover popover,
-        string label,
-        Action action)
+    private static void AddButton(Gtk.Box container, string label, Action action)
     {
 
         var button = Gtk.Button.NewWithLabel(label);
         button.HasFrame = false;
-        button.OnClicked += (_, _) =>
-        {
-            popover.Popdown();
-            action();
-        };
-
+        button.OnClicked += (_, _) => action();
         container.Append(button);
     }
 }

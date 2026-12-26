@@ -1,3 +1,5 @@
+using TokenHound.App.Presentation;
+
 namespace TokenHound.App.Linux.UI;
 
 /// <summary>
@@ -72,7 +74,25 @@ internal static class HudStyles
             return;
 
         var provider = Gtk.CssProvider.New();
-        provider.LoadFromData(STYLESHEET, -1);
+        void Refresh()
+        {
+
+            var scale = HudScale.Current.Factor;
+            var sizes = $$"""
+                .th-tooltip-card .th-tooltip-subtle, .th-tooltip-card .th-tooltip-error,
+                .th-tooltip-card .th-session-box { font-size: {{Math.Round(10 * scale)}}px; }
+                .th-tooltip-card .th-tooltip-muted, .th-tooltip-card .th-tooltip-qty,
+                .th-tooltip-card .th-status-box, .th-tooltip-card .th-badge,
+                .hud-status .th-subtle, .hud-status .th-count-pill { font-size: {{Math.Round(11 * scale)}}px; }
+                .hud-status .th-muted, .hud-status .th-button { font-size: {{Math.Round(12 * scale)}}px; }
+                .th-tooltip-card .th-tooltip-title, .hud-status .th-section-title { font-size: {{Math.Round(13 * scale)}}px; }
+                .hud-status .th-dialog-title { font-size: {{Math.Round(18 * scale)}}px; }
+                """;
+            provider.LoadFromData(STYLESHEET + "\n" + sizes, -1);
+        }
+
+        Refresh();
+        HudScale.Current.PropertyChanged += (_, _) => Refresh();
         Gtk.StyleContext.AddProviderForDisplay(
             display,
             provider,

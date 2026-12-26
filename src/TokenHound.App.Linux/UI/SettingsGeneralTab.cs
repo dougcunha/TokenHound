@@ -10,8 +10,6 @@ namespace TokenHound.App.Linux.UI;
 /// </summary>
 internal static class SettingsGeneralTab
 {
-    private static readonly int[] SIZE_PRESETS = [75, 85, 100, 115, 125];
-
     public static Gtk.Widget Build(
         HudPlacementService placement,
         LinuxDisplayCatalog displays,
@@ -23,8 +21,9 @@ internal static class SettingsGeneralTab
         content.SetMarginTop(14);
 
         content.Append(BuildStartupCard());
+        content.Append(HudAppearanceCards.Size(hudSize));
+        content.Append(HudAppearanceCards.Backdrop());
         content.Append(BuildPlacementCard(placement, displays, contextFactory));
-        content.Append(BuildSizeCard(hudSize));
 
         var scroller = Gtk.ScrolledWindow.New();
         scroller.SetVexpand(true);
@@ -173,53 +172,5 @@ internal static class SettingsGeneralTab
         }
 
         card.Append(row);
-    }
-
-    private static Gtk.Box BuildSizeCard(HudSizeSettingsViewModel hudSize)
-    {
-
-        var card = Gtk.Box.New(Gtk.Orientation.Vertical, 8);
-        card.AddCssClass("th-card");
-
-        var title = Gtk.Label.New("HUD Size");
-        title.AddCssClass("th-section-title");
-        title.SetXalign(0);
-        card.Append(title);
-
-        var row = Gtk.Box.New(Gtk.Orientation.Horizontal, 6);
-        var buttons = new List<(int Percent, Gtk.Button Button)>();
-
-        foreach (var preset in SIZE_PRESETS)
-        {
-
-            var button = Gtk.Button.NewWithLabel($"{preset}%");
-            button.AddCssClass("th-button");
-            button.OnClicked += (_, _) =>
-            {
-                hudSize.SetPreset(preset);
-                hudSize.Apply();
-            };
-            row.Append(button);
-            buttons.Add((preset, button));
-        }
-
-        void RefreshSizeButtons()
-        {
-
-            foreach (var (preset, button) in buttons)
-            {
-
-                if (hudSize.Percent == preset)
-                    button.AddCssClass("active");
-                else
-                    button.RemoveCssClass("active");
-            }
-        }
-
-        RefreshSizeButtons();
-        hudSize.PropertyChanged += (_, _) => RefreshSizeButtons();
-        card.Append(row);
-
-        return card;
     }
 }

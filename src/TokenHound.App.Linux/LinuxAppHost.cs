@@ -63,6 +63,9 @@ internal sealed class LinuxAppHost : IDisposable
         _application.Hold();
 
         LinuxLoggingSetup.Initialize(_hudSizeStore);
+        var backdrop = new HudBackdropStore().Load();
+        HudBackdropPreference.Current.IsEnabled = backdrop.IsEnabled;
+        HudBackdropPreference.Current.Transparency = backdrop.TransparencyPercent;
 
         var archive = new UsageArchive();
         _disposableResources.Add(archive);

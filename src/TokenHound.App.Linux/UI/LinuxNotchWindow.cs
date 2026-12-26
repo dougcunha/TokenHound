@@ -84,6 +84,7 @@ internal sealed class LinuxNotchWindow : IDisposable
         SyncRings();
         _notchViewModel.Rings.CollectionChanged += OnRingsCollectionChanged;
         HudScale.Current.PropertyChanged += OnHudScaleChanged;
+        HudBackdropPreference.Current.PropertyChanged += OnBackdropChanged;
         AttachContextMenu();
         StartPulseTimer();
     }
@@ -119,6 +120,7 @@ internal sealed class LinuxNotchWindow : IDisposable
         _disposed = true;
         _notchViewModel.Rings.CollectionChanged -= OnRingsCollectionChanged;
         HudScale.Current.PropertyChanged -= OnHudScaleChanged;
+        HudBackdropPreference.Current.PropertyChanged -= OnBackdropChanged;
         StopPulseTimer();
 
         foreach (var widget in _ringWidgets.Values)
@@ -165,6 +167,9 @@ internal sealed class LinuxNotchWindow : IDisposable
         SyncRings();
         UpdateContourLayout();
     }
+
+    private void OnBackdropChanged(object? sender, PropertyChangedEventArgs e)
+        => _contourCanvas.Area.QueueDraw();
 
     private void OnHudScaleChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -213,8 +218,7 @@ internal sealed class LinuxNotchWindow : IDisposable
         var scale = HudScale.Current.Factor;
         var count = Math.Max(1, _notchViewModel.Rings.Count);
         var isVertical = mode is HudDockMode.LeftEdge or HudDockMode.RightEdge;
-        var spacing = (int)Math.Round(RING_SPACING * scale);
-        _ringsBox.SetSpacing(spacing);
+        _ringsBox.SetSpacing((int)Math.Round(RING_SPACING * scale));
 
         var ringsExtent = (count * ProviderRingWidget.BASE_SIZE) + ((count - 1) * RING_SPACING);
         var bodyWidth = (isVertical ? ProviderRingWidget.BASE_SIZE : ringsExtent) + (BODY_PAD_X * 2.0);

@@ -111,7 +111,7 @@ internal sealed class SettingsDialog
         title.AddCssClass("th-dialog-title");
         title.SetXalign(0);
 
-        var subtitle = Gtk.Label.New("Manage monitored AI coding assistants, polling cadence, and rate-limit resilience.");
+        var subtitle = Gtk.Label.New("Customize the HUD, monitored providers, polling cadence, and rate limits.");
         subtitle.AddCssClass("th-muted");
         subtitle.SetXalign(0);
         subtitle.SetWrap(true);
@@ -166,14 +166,14 @@ internal sealed class SettingsDialog
             tabs.Add((name, btn));
         }
 
+        AddTab("general", "General");
         AddTab("providers", "Providers");
         AddTab("cadence", "Cadence & Rate Limits");
-        AddTab("general", "General");
 
         if (includeUpdates)
             AddTab("updates", "Updates");
 
-        Select("providers");
+        Select("general");
 
         return bar;
     }
